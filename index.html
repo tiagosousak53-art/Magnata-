@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Império Negociador</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --accent: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    #setup-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 999;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center;
+    }
+    #setup-screen h1 { font-size: 28px; margin-bottom: 10px; color: var(--primary); }
+    #setup-screen p { color: var(--muted); margin-bottom: 24px; font-size: 15px; }
+    #setup-screen input {
+      width: 100%; max-width: 340px; padding: 14px; border-radius: 12px; border: 1px solid var(--card-light);
+      background: var(--card); color: #fff; font-size: 16px; margin-bottom: 16px; text-align: center;
+    }
+    header {
+      background: var(--card); padding: 14px 16px; position: sticky; top: 0; z-index: 50;
+      border-bottom: 1px solid var(--card-light); display: flex; justify-content: space-between; align-items: center;
+    }
+    .company-info h2 { font-size: 16px; font-weight: 700; }
+    .company-info span { font-size: 12px; color: var(--muted); }
+    .cash-box { text-align: right; }
+    .cash-box .money { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .cash-box .day { font-size: 12px; color: var(--warning); font-weight: 600; }
+    .day-bar {
+      background: #172033; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--card-light);
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 14px; cursor: pointer; color: #fff;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); }
+    .btn-accent { background: var(--accent); }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .section-title { font-size: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; }
+    .filter-chip {
+      background: var(--card); border: 1px solid var(--card-light); color: var(--muted);
+      padding: 6px 12px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer;
+    }
+    .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--card-light);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .item-title { font-size: 16px; font-weight: 700; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--card-light); }
+    .badge-bargain { background: rgba(16, 185, 129, 0.2); color: var(--primary); }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; margin: 10px 0; color: var(--muted); }
+    .stats-grid strong { color: var(--text); display: block; font-size: 14px; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .offer-box {
+      background: rgba(59, 130, 246, 0.15); border: 1px solid var(--accent);
+      padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 13px;
+    }
+    .invest-box { background: var(--card); padding: 16px; border-radius: 14px; border: 1px solid var(--card-light); margin-bottom: 14px; }
+    .input-row { display: flex; gap: 8px; margin-top: 12px; }
+    .input-row input {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--card-light);
+      background: var(--bg); color: #fff; font-size: 15px;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--card-light); display: flex; justify-content: space-around; padding: 8px 0; z-index: 60;
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px; display: flex;
+      flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1;
+    }
+    nav button.active { color: var(--primary); font-weight: 700; }
+    nav button span.icon { font-size: 20px; }
+    #toast {
+      position: fixed; top: 75px; left: 50%; transform: translateX(-50%); background: #000;
+      color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; border: 1px solid var(--primary);
+    }
+    #toast.show { opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Tela de Boas-Vindas -->
+  <div id="setup-screen">
+    <h1>💼 Império Negociador</h1>
+    <p>Compre barato, reforme, negocie motos, carros, imóveis, navios e ilhas até virar bilionário.</p>
+    <input type="text" id="company-input" placeholder="Digite o nome da sua empresa..." maxlength="25" />
+    <button class="btn btn-primary" style="width: 100%; max-width: 340px;" onclick="startGame()">Começar Negócios</button>
+  </div>
+
+  <!-- Notificação -->
+  <div id="toast">Mensagem</div>
+
+  <!-- Cabeçalho -->
+  <header>
+    <div class="company-info">
+      <h2 id="ui-company">Minha Empresa</h2>
+      <span id="ui-networth">Patrimônio: R$ 25.000</span>
+    </div>
+    <div class="cash-box">
+      <div class="money" id="ui-cash">R$ 25.000</div>
+      <div class="day" id="ui-day">Dia 1</div>
+    </div>
+  </header>
+
+  <!-- Barra de Ação Rápida -->
+  <div class="day-bar">
+    <span style="font-size: 12px; color: var(--muted);">Passe o dia para ofertas e rendimentos</span>
+    <button class="btn btn-warning btn-sm" onclick="nextDay()">⏭️ Avançar Dia</button>
+  </div>
+
+  <!-- Área Principal -->
+  <main>
+    <!-- ABA 1: MERCADO -->
+    <section id="tab-market">
+      <div class="section-title">
+        <span>🛒 Oportunidades</span>
+        <button class="btn btn-accent btn-sm" onclick="refreshMarket(true)">🔄 Atualizar (R$ 500)</button>
+      </div>
+      <div class="filters" id="market-filters">
+        <div class="filter-chip active" onclick="setFilter('Todos', this)">Todos</div>
+        <div class="filter-chip" onclick="setFilter('Moto', this)">🏍️ Motos</div>
+        <div class="filter-chip" onclick="setFilter('Carro', this)">🚗 Carros</div>
+        <div class="filter-chip" onclick="setFilter('Imóvel', this)">🏢 Imóveis</div>
+        <div class="filter-chip" onclick="setFilter('Navio', this)">🚢 Navios</div>
+        <div class="filter-chip" onclick="setFilter('Ilha', this)">🏝️ Ilhas</div>
+      </div>
+      <div id="market-list"></div>
+    </section>
+
+    <!-- ABA 2: MEUS BENS -->
+    <section id="tab-assets" class="hidden">
+      <div class="section-title">
+        <span>🔑 Meu Patrimônio (<span id="asset-count">0</span>)</span>
+      </div>
+      <div id="assets-list"></div>
+    </section>
+
+    <!-- ABA 3: INVESTIMENTOS -->
+    <section id="tab-invest" class="hidden">
+      <div class="section-title"><span>📈 Banco & Renda</span></div>
+      <div class="invest-box">
+        <div style="font-size: 14px; color: var(--muted);">Saldo Aplicado (Rende 1,5% ao dia)</div>
+        <div style="font-size: 24px; font-weight: 800; color: var(--accent); margin: 6px 0;" id="ui-invested">R$ 0</div>
+        <div style="font-size: 12px; color: var(--primary);" id="ui-rent-info">Aluguel passivo de imóveis: R$ 0/dia</div>
+        <div class="input-row">
+          <input type="number" id="invest-amount" placeholder="Valor em R$" />
+          <button class="btn btn-primary" onclick="depositInvest()">Aplicar</button>
+          <button class="btn btn-danger" onclick="withdrawInvest()">Resgatar</button>
+        </div>
+      </div>
+
+      <div class="invest-box">
+        <h3 style="font-size: 15px; margin-bottom: 8px;">⚙️ Gerenciar Jogo</h3>
+        <button class="btn btn-danger btn-sm" onclick="resetGame()">Apagar Progresso e Recomeçar</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegação Inferior -->
+  <nav>
+    <button class="active" onclick="switchTab('market', this)">
+      <span class="icon">🛒</span>Mercado
+    </button>
+    <button onclick="switchTab('assets', this)">
+      <span class="icon">🔑</span>Meus Bens
+    </button>
+    <button onclick="switchTab('invest', this)">
+      <span class="icon">📈</span>Investir
+    </button>
+  </nav>
+
+  <script>
+    const CATALOG = [
+      { cat: 'Moto', icon: '🏍️', name: 'Honda Pop 110i', base: 9500, rent: 0 },
+      { cat: 'Moto', icon: '🏍️', name: 'Yamaha MT-03', base: 28000, rent: 0 },
+      { cat: 'Moto', icon: '🏍️', name: 'BMW S1000RR', base: 115000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Gol Quadrado Clássico', base: 18000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Honda Civic Touring', base: 135000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Toyota Hilux SW4', base: 340000, rent: 0 },
+      { cat: 'Carro', icon: '🏎️', name: 'Porsche 911 Carrera', base: 850000, rent: 0 },
+      { cat: 'Imóvel', icon: '🏢', name: 'Kitnet no Centro', base: 140000, rent: 950 },
+      { cat: 'Imóvel', icon: '🏠', name: 'Apartamento Beira-Mar', base: 650000, rent: 4200 },
+      { cat: 'Imóvel', icon: '🏰', name: 'Mansão de Luxo', base: 3200000, rent: 19000 },
+      { cat: 'Navio', icon: '🚤', name: 'Lancha Esportiva 32 Pés', base: 480000, rent: 2500 },
+      { cat: 'Navio', icon: '🛳️', name: 'Iate de Luxo 80 Pés', base: 6500000, rent: 35000 },
+      { cat: 'Navio', icon: '🚢', name: 'Navio Cargueiro Comercial', base: 25000000, rent: 160000 },
+      { cat: 'Ilha', icon: '🏝️', name: 'Ilha Privativa Pequena', base: 15000000, rent: 85000 },
+      { cat: 'Ilha', icon: '🌴', name: 'Ilha Resort Paradisíaca', base: 60000000, rent: 380000 }
+    ];
+    let state = {
+      company: '',
+      cash: 25000,
+      invested: 0,
+      day: 1,
+      market: [],
+      assets: [],
+      filter: 'Todos'
+    };
+
+    const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function saveGame() {
+      localStorage.setItem('imperio_negociador_v1', JSON.stringify(state));
+    }
+
+    function loadGame() {
+      const saved = localStorage.getItem('imperio_negociador_v1');
+      if (saved) {
+        state = JSON.parse(saved);
+        document.getElementById('setup-screen').classList.add('hidden');
+        updateUI();
+      }
+    }
+
+    function startGame() {
+      const name = document.getElementById('company-input').value.trim();
+      if (!name) return showToast('Digite um nome para sua empresa!');
+      state.company = name;
+      refreshMarket(false);
+      document.getElementById('setup-screen').classList.add('hidden');
+      saveGame();
+      updateUI();
+    }
+
+    function generateItem() {
+      const template = CATALOG[Math.floor(Math.random() * CATALOG.length)];
+      const condition = Math.floor(Math.random() * 56) + 40;
+      const marketValue = Math.round(template.base * (0.7 + (condition / 100) * 0.5));
+      const factor = 0.78 + Math.random() * 0.37;
+      const askPrice = Math.round(marketValue * factor);
+
+      return {
+        id: Date.now() + Math.random(),
+        cat: template.cat,
+        icon: template.icon,
+        name: template.name,
+        condition,
+        marketValue,
+        askPrice,
+        rent: template.rent,
+        reformed: false,
+        offer: null
+      };
+    }
+
+    function refreshMarket(paid) {
+      if (paid) {
+        if (state.cash < 500) return showToast('Saldo insuficiente!');
+        state.cash -= 500;
+      }
+      state.market = [];
+      for (let i = 0; i < 8; i++) {
+        state.market.push(generateItem());
+      }
+      saveGame();
+      updateUI();
+      if (paid) showToast('Novas oportunidades disponíveis!');
+    }
+
+    function buyItem(id) {
+      const idx = state.market.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = state.market[idx];
+      if (state.cash < item.askPrice) return showToast('Dinheiro insuficiente!');
+
+      state.cash -= item.askPrice;
+      item.paidPrice = item.askPrice;
+      state.assets.push(item);
+      state.market.splice(idx, 1);
+
+      showToast(`Você comprou: ${item.name}!`);
+      saveGame();
+      updateUI();
+    }
+
+    function reformItem(id) {
+      const item = state.assets.find(i => i.id === id);
+      if (!item || item.reformed) return;
+      const cost = Math.round(item.marketValue * 0.12);
+      if (state.cash < cost) return showToast('Saldo insuficiente para reforma!');
+
+      state.cash -= cost;
+      item.paidPrice += cost;
+      item.condition = 100;
+      item.marketValue = Math.round(item.marketValue * 1.28);
+      item.reformed = true;
+
+      showToast(`${item.name} reformado e valorizado!`);
+      saveGame();
+      updateUI();
+    }
+
+    function acceptOffer(id) {
+      const idx = state.assets.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = state.assets[idx];
+      if (!item.offer) return;
+
+      const profit = item.offer - item.paidPrice;
+      state.cash += item.offer;
+      state.assets.splice(idx, 1);
+
+      showToast(`Vendido! Lucro: ${fmt(profit)}`);
+      saveGame();
+      updateUI();
+    }
+
+    function quickSell(id) {
+      const idx = state.assets.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = state.assets[idx];
+      const quickPrice = Math.round(item.marketValue * 0.85);
+
+      state.cash += quickPrice;
+      state.assets.splice(idx, 1);
+      showToast(`Venda rápida por ${fmt(quickPrice)}`);
+      saveGame();
+      updateUI();
+    }
+    function nextDay() {
+      state.day += 1;
+      let dailyGain = 0;
+
+      if (state.invested > 0) {
+        const interest = Math.round(state.invested * 0.015);
+        state.invested += interest;
+        dailyGain += interest;
+      }
+
+      state.assets.forEach(item => {
+        if (item.rent > 0) {
+          state.cash += item.rent;
+          dailyGain += item.rent;
+        }
+        if (Math.random() < 0.7) {
+          const mult = 0.95 + Math.random() * 0.30;
+          item.offer = Math.round(item.marketValue * mult);
+        }
+      });
+
+      state.market = state.market.slice(0, 4);
+      while (state.market.length < 8) state.market.push(generateItem());
+
+      showToast(dailyGain > 0 ? `Dia ${state.day}: +${fmt(dailyGain)} de rendimentos!` : `Dia ${state.day} iniciado!`);
+      saveGame();
+      updateUI();
+    }
+
+    function depositInvest() {
+      const val = Number(document.getElementById('invest-amount').value);
+      if (!val || val <= 0 || val > state.cash) return showToast('Valor inválido!');
+      state.cash -= val;
+      state.invested += val;
+      document.getElementById('invest-amount').value = '';
+      showToast(`Aplicado ${fmt(val)}!`);
+      saveGame();
+      updateUI();
+    }
+
+    function withdrawInvest() {
+      const val = Number(document.getElementById('invest-amount').value);
+      if (!val || val <= 0 || val > state.invested) return showToast('Saldo aplicado insuficiente!');
+      state.invested -= val;
+      state.cash += val;
+      document.getElementById('invest-amount').value = '';
+      showToast(`Resgatado ${fmt(val)}!`);
+      saveGame();
+      updateUI();
+    }
+
+    function setFilter(cat, el) {
+      state.filter = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      updateUI();
+    }
+
+    function switchTab(tab, el) {
+      ['market', 'assets', 'invest'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      updateUI();
+    }
+
+    function resetGame() {
+      if (confirm('Tem certeza que deseja apagar todo o seu império?')) {
+        localStorage.removeItem('imperio_negociador_v1');
+        location.reload();
+      }
+    }
+
+    function updateUI() {
+      const assetsValue = state.assets.reduce((acc, i) => acc + i.marketValue, 0);
+      const totalRent = state.assets.reduce((acc, i) => acc + i.rent, 0);
+      const netWorth = state.cash + state.invested + assetsValue;
+
+      document.getElementById('ui-company').textContent = state.company;
+      document.getElementById('ui-cash').textContent = fmt(state.cash);
+      document.getElementById('ui-day').textContent = `Dia ${state.day}`;
+      document.getElementById('ui-networth').textContent = `Patrimônio: ${fmt(netWorth)}`;
+      document.getElementById('ui-invested').textContent = fmt(state.invested);
+      document.getElementById('ui-rent-info').textContent = `Renda passiva (aluguéis): ${fmt(totalRent)}/dia`;
+      document.getElementById('asset-count').textContent = state.assets.length;
+
+      const marketEl = document.getElementById('market-list');
+      const filtered = state.filter === 'Todos' ? state.market : state.market.filter(i => i.cat === state.filter);
+      marketEl.innerHTML = filtered.map(item => {
+        const isBargain = item.askPrice < item.marketValue;
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="item-title">${item.icon} ${item.name}</div>
+              <span class="badge ${isBargain ? 'badge-bargain' : ''}">${isBargain ? '🔥 Abaixo da Tabela' : item.cat}</span>
+            </div>
+            <div class="stats-grid">
+              <div>Preço Pedido<strong>${fmt(item.askPrice)}</strong></div>
+              <div>Valor de Mercado<strong>${fmt(item.marketValue)}</strong></div>
+              <div>Conservação<strong>${item.condition}%</strong></div>
+              <div>Renda Passiva<strong>${item.rent > 0 ? fmt(item.rent) + '/dia' : 'Nenhuma'}</strong></div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" ${state.cash < item.askPrice ? 'disabled' : ''} onclick="buyItem(${item.id})">
+                Comprar por ${fmt(item.askPrice)}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const assetsEl = document.getElementById('assets-list');
+      if (state.assets.length === 0) {
+        assetsEl.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Você ainda não possui bens. Vá ao Mercado e compre sua primeira moto ou carro!</p>';
+      } else {
+        assetsEl.innerHTML = state.assets.map(item => {
+          const reformCost = Math.round(item.marketValue * 0.12);
+          const quickPrice = Math.round(item.marketValue * 0.85);
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div class="item-title">${item.icon} ${item.name}</div>
+                <span class="badge">${item.condition}% Estado</span>
+              </div>
+              <div class="stats-grid">
+                <div>Investido Total<strong>${fmt(item.paidPrice)}</strong></div>
+                <div>Valor Atual<strong>${fmt(item.marketValue)}</strong></div>
+              </div>
+              ${item.offer ? `
+                <div class="offer-box">
+                  💬 <strong>Proposta de Cliente:</strong> ${fmt(item.offer)}
+                  (${item.offer >= item.paidPrice ? '+' + fmt(item.offer - item.paidPrice) + ' lucro' : fmt(item.offer - item.paidPrice) + ' prejuízo'})
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-primary btn-sm" onclick="acceptOffer(${item.id})">✅ Aceitar Proposta</button>
+                  </div>
+                </div>
+              ` : '<div style="font-size:12px; color:var(--muted);">Avance o dia para receber propostas de compradores.</div>'}
+              <div class="card-actions">
+                ${!item.reformed ? `
+                  <button class="btn btn-accent btn-sm" ${state.cash < reformCost ? 'disabled' : ''} onclick="reformItem(${item.id})">
+                    🛠️ Reformar (${fmt(reformCost)})
+                  </button>
+                ` : '<span class="badge badge-bargain">✨ Reformado</span>'}
+                <button class="btn btn-danger btn-sm" onclick="quickSell(${item.id})">
+                  ⚡ Venda Rápida (${fmt(quickPrice)})
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    loadGame();
+  </script>
+</body>
+</html>
