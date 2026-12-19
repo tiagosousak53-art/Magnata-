@@ -950,6 +950,158 @@
       });
     };
 
+    // === ATUALIZAÇÃO 6: LOGIN (USUÁRIO/SENHA), NUVEM & CARROS COLECIONÁVEIS ===
+    // (Opcional: cole aqui seu firebaseConfig quando criar no Firebase Console)
+    const CLOUD_DB_URL = ""; // Ex: "https://firebaseio.com"
+
+    // 1. Transforma a Capa Inicial em Tela de Login / Cadastro
+    const coverBox = document.querySelector('#cover-screen > div:last-child');
+    if (coverBox) {
+      coverBox.innerHTML = `
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button id="btn-mode-reg" class="btn btn-blue btn-sm" style="flex:1;" onclick="setAuthMode('reg')">Criar Conta</button>
+          <button id="btn-mode-log" class="btn btn-sm" style="flex:1; background:#334155; color:#fff;" onclick="setAuthMode('log')">Já tenho Conta</button>
+        </div>
+        <input type="text" id="auth-user" placeholder="Seu Usuário (ex: renato24)" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:8px;" />
+        <input type="password" id="auth-pass" placeholder="Sua Senha" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:8px;" />
+        <input type="text" id="setup-company-name" placeholder="Nome da sua Loja / Empresa" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:10px;" />
+        <button class="btn btn-green" id="btn-auth-submit" onclick="handleAuth()">Criar Conta e Jogar 🚀</button>
+      `;
+    }
+
+    let authMode = 'reg';
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('setup-company-name').style.display = m === 'reg' ? 'block' : 'none';
+      document.getElementById('btn-mode-reg').style.background = m === 'reg' ? '#2563eb' : '#334155';
+      document.getElementById('btn-mode-log').style.background = m === 'log' ? '#2563eb' : '#334155';
+      document.getElementById('btn-auth-submit').textContent = m === 'reg' ? 'Criar Conta e Jogar 🚀' : 'Entrar na Conta 🔑';
+    }
+
+    async function handleAuth() {
+      const u = document.getElementById('auth-user').value.trim().toLowerCase();
+      const p = document.getElementById('auth-pass').value.trim();
+      const comp = document.getElementById('setup-company-name').value.trim();
+      if (!u || !p) return showToast('Preencha usuário e senha!');
+
+      const key = 'imperio_acc_' + u;
+      let cloudData = null;
+      if (CLOUD_DB_URL) {
+        try { const res = await fetch(`${CLOUD_DB_URL}/users/${u}.json`); cloudData = await res.json(); } catch(e) {}
+      }
+
+      if (authMode === 'reg') {
+        if (!comp) return showToast('Digite o nome da sua empresa!');
+        if (localStorage.getItem(key) || cloudData) return showToast('Esse usuário já existe! Clique em "Já tenho Conta".');
+        state.user = u; state.pass = p; state.company = comp;
+        refreshMarket(false);
+        localStorage.setItem('imperio_active_user', u);
+        save();
+        document.getElementById('cover-screen').classList.add('hidden');
+        showToast('Conta criada! Bem-vindo, ' + u);
+      } else {
+        const localAcc = JSON.parse(localStorage.getItem(key) || 'null');
+        const acc = cloudData || localAcc;
+        if (!acc) return showToast('Usuário não encontrado!');
+        if (acc.pass !== p) return showToast('Senha incorreta!');
+        state = acc;
+        localStorage.setItem('imperio_active_user', u);
+        document.getElementById('cover-screen').classList.add('hidden');
+        renderAll();
+        showToast('Bem-vindo de volta, ' + u + '!');
+      }
+    }
+
+    function logoutAccount() {
+      localStorage.removeItem('imperio_active_user');
+      location.reload();
+    }
+
+    // Salva por conta + nuvem se configurada
+    save = function() {
+      if (!state.user) return;
+      const key = 'imperio_acc_' + state.user;
+      localStorage.setItem(key, JSON.stringify(state));
+      if (CLOUD_DB_URL) {
+        fetch(`${CLOUD_DB_URL}/users/${state.user}.json`, { method: 'PUT', body: JSON.stringify(state) }).catch(()=>{});
+      }
+    };
+
+    load = function() {
+      const activeUser = localStorage.getItem('imperio_active_user');
+      if (activeUser) {
+        const saved = localStorage.getItem('imperio_acc_' + activeUser);
+        if (saved) {
+          state = JSON.parse(saved);
+          document.getElementById('cover-screen').classList.add('hidden');
+          renderAll();
+        }
+      }
+    };
+
+    // 2. Carros Estilo Stradale: Ano, Raridade e Coleção Privada
+    const prevMakeOffer = makeOfferItem;
+    makeOfferItem = function(cat) {
+      const it = prevMakeOffer(cat);
+      const rarities = it.basePrice >= 500000 ? ['👑 Lendário', '#f59e0b'] : it.basePrice >= 80000 ? ['💎 Esportivo', '#3b82f6'] : ['🔹 Clássico', '#94a3b8'];
+      it.year = Math.floor(Math.random() * 12) + 2015;
+      it.rarity = rarities[0];
+      it.rarityColor = rarities[1];
+      return it;
+    };
+
+    function toggleCollection(id) {
+      const item = state.assets.find(a => a.id === id);
+      if (!item) return;
+      item.inCollection = !item.inCollection;
+      item.inShowroom = false;
+      showToast(item.inCollection ? '⭐ Guardado na Coleção Privada!' : 'Removido da Coleção.');
+      save(); renderAll();
+    }
+
+    const r6 = renderAll;
+    renderAll = function() {
+      r6();
+      // Mostra Ano e Raridade nos cards do Mercado
+      const list = state.filter === 'Todos' ? state.market : state.market.filter(i => i.cat === state.filter);
+      document.querySelectorAll('#market-list .showroom-card').forEach((card, i) => {
+        const item = list[i];
+        if (item && item.rarity && !card.querySelector('.rar-tag')) {
+          const tag = document.createElement('span');
+          tag.className = 'rar-tag';
+          tag.style.cssText = 'display:inline-block; background:rgba(0,0,0,0.35); padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-top:4px;';
+          tag.textContent = `${item.rarity} • Ano ${item.year || 2024}`;
+          card.querySelector('div').appendChild(tag);
+        }
+      });
+
+      // Botão de Coleção Privada nos Bens + Botão Sair da Conta no Perfil
+      document.querySelectorAll('#assets-list .card').forEach((card, i) => {
+        const item = state.assets[i];
+        if (!item) return;
+        const row = card.querySelector('div[style*="display:flex; gap:8px;"]');
+        if (row && !row.querySelector('.btn-col')) {
+          const b = document.createElement('button');
+          b.className = 'btn btn-sm btn-col';
+          b.style.cssText = `background:${item.inCollection ? '#8b5cf6' : '#e2e8f0'}; color:${item.inCollection ? '#fff' : '#111827'};`;
+          b.textContent = item.inCollection ? '⭐ Coleção' : '☆';
+          b.onclick = () => toggleCollection(item.id);
+          row.appendChild(b);
+        }
+      });
+
+      const profTab = document.getElementById('tab-profile');
+      if (profTab && !document.getElementById('btn-logout')) {
+        const out = document.createElement('button');
+        out.id = 'btn-logout';
+        out.className = 'btn btn-blue';
+        out.style.marginTop = '10px';
+        out.textContent = `🚪 Sair da Conta (${state.user || 'Jogador'})`;
+        out.onclick = logoutAccount;
+        profTab.lastElementChild.appendChild(out);
+      }
+    };
+
 
     load();
   </script>
