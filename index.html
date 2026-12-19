@@ -1103,6 +1103,84 @@
       }
     };
 
+// === ATUALIZAÇÃO 7: FOTOS REAIS DO MUNDO REAL (BUSCA AUTOMÁTICA) ===
+(function initRealPhotos() {
+  const CACHE_KEY = 'imperio_real_photos_v1';
+  let photoCache = {};
+  try { photoCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) {}
+
+  const FALLBACK_REAL = {
+    'Carro': 'https://wikimedia.org',
+    'Moto': 'https://wikimedia.org',
+    'Imóvel': 'https://wikimedia.org',
+    'Navio': 'https://wikimedia.org',
+    'Ilha': 'https://wikimedia.org'
+  };
+
+  function getCategory(text) {
+    if (/moto|ducati|yamaha|honda|kawasaki|bmw s1000|harley/i.test(text)) return 'Moto';
+    if (/pr[eé]dio|mans[aã]o|torre|cobertura|hotel|arranha|resort|edif[ií]cio/i.test(text)) return 'Imóvel';
+    if (/navio|iate|cruzeiro|lancha|barco|superiate/i.test(text)) return 'Navio';
+    if (/ilha|arquip[eé]lago|at[oó]l/i.test(text)) return 'Ilha';
+    return 'Carro';
+  }
+
+  async function fetchRealPhoto(query, cat) {
+    const cleanQuery = query.replace(/\(.*?\)/g, '').replace(/[^\w\sÀ-ÿ-]/g, '').trim();
+    if (photoCache[cleanQuery]) return photoCache[cleanQuery];
+
+    try {
+      const url = `https://wikipedia.org{encodeURIComponent(cleanQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const pages = data?.query?.pages;
+      if (pages) {
+        const firstPage = Object.values(pages)[0];
+        if (firstPage?.thumbnail?.source) {
+          photoCache[cleanQuery] = firstPage.thumbnail.source;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(photoCache));
+          return firstPage.thumbnail.source;
+        }
+      }
+    } catch (e) {}
+    return FALLBACK_REAL[cat] || FALLBACK_REAL['Carro'];
+  }
+
+  function upgradeCardsToReal() {
+    document.querySelectorAll('.card').forEach(async (card) => {
+      if (card.dataset.realDone === '1') return;
+      const titleEl = card.querySelector('strong, b, h3, h4, .title');
+      const titleText = titleEl ? titleEl.textContent.trim() : '';
+      if (!titleText) return;
+
+      // Procura a caixinha do emoji/ícone no card
+      const iconBox = Array.from(card.querySelectorAll('div, span')).find(el => {
+        const txt = el.textContent.trim();
+        return txt.length <= 4 && /[\u{1F300}-\u{1FAFF}]/u.test(txt);
+      });
+
+      if (!iconBox) return;
+      card.dataset.realDone = '1';
+
+      const cat = getCategory(titleText);
+      const imgUrl = await fetchRealPhoto(titleText, cat);
+
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = titleText;
+      img.loading = 'lazy';
+      img.onerror = () => { img.src = FALLBACK_REAL[cat] || FALLBACK_REAL['Carro']; };
+      img.style.cssText = 'width:84px; height:64px; object-fit:cover; border-radius:8px; display:block; box-shadow:0 2px 6px rgba(0,0,0,0.35); flex-shrink:0;';
+
+      iconBox.innerHTML = '';
+      iconBox.style.background = 'transparent';
+      iconBox.style.padding = '0';
+      iconBox.appendChild(img);
+    });
+  }
+
+  setInterval(upgradeCardsToReal, 600);
+})();
 
     load();
   </script>
