@@ -1181,6 +1181,35 @@
 
   setInterval(upgradeCardsToReal, 600);
 })();
+setInterval(async () => {
+  const els = document.querySelectorAll('div, span, p, i, b, strong, td, li');
+  for (const el of els) {
+    if (el.children.length > 0 || el.dataset.ok === '1') continue;
+    const t = el.textContent.trim();
+    if (!t || t.length > 4 || !/[\u{1F300}-\u{1FAFF}]/u.test(t)) continue;
+
+    let box = el.parentElement;
+    for (let i = 0; i < 4 && box; i++) {
+      if (box.innerText && box.innerText.trim().length > t.length + 2) break;
+      box = box.parentElement;
+    }
+    if (!box) continue;
+
+    el.dataset.ok = '1';
+    const nome = (box.innerText.split('\n').map(l => l.trim()).find(l => l.length > 2 && !/[\u{1F300}-\u{1FAFF}]/u.test(l)) || '');
+    if (!nome) continue;
+
+    const cat = typeof getCategory === 'function' ? getCategory(nome) : 'Carro';
+    const url = typeof fetchRealPhoto === 'function' ? await fetchRealPhoto(nome, cat) : '';
+    if (!url) continue;
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.style.cssText = 'width:84px; height:64px; object-fit:cover; border-radius:8px; display:inline-block; vertical-align:middle;';
+    el.innerHTML = '';
+    el.appendChild(img);
+  }
+}, 600);
 
     load();
   </script>
