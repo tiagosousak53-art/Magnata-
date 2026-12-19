@@ -497,7 +497,89 @@
       }
     }
 
+        // ==========================================
+    // BLOCO DE ATUALIZAÇÕES (SEMPRE NO FINAL)
+    // ==========================================
+
+    // 1. Atualiza o catálogo com nomes fictícios inspirados e mais carros
+    CATALOG.length = 0;
+    CATALOG.push(
+      // Motos
+      { cat: 'Moto', icon: '🏍️', name: 'Hondo Top 110i', base: 9500, rent: 0 },
+      { cat: 'Moto', icon: '🏍️', name: 'Yamara MT-030', base: 28000, rent: 0 },
+      { cat: 'Moto', icon: '🏍️', name: 'Hondo Hornet 600', base: 48000, rent: 0 },
+      { cat: 'Moto', icon: '🏍️', name: 'Bavaria S1000 RR', base: 115000, rent: 0 },
+      // Carros (10 modelos)
+      { cat: 'Carro', icon: '🚗', name: 'Volks Box Quadrado', base: 16000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Fiato Uno Escada', base: 19500, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Chevro Celta Spirit', base: 24000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Volks Golfa Sport', base: 45000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Toyo Corola XEi', base: 88000, rent: 0 },
+      { cat: 'Carro', icon: '🚗', name: 'Hondo Civex Touring', base: 135000, rent: 0 },
+      { cat: 'Carro', icon: '🚙', name: 'Toyo Hilox SRX 4x4', base: 310000, rent: 0 },
+      { cat: 'Carro', icon: '🏎️', name: 'Forza Mustang V8', base: 490000, rent: 0 },
+      { cat: 'Carro', icon: '🏎️', name: 'Porshe 911 Comet', base: 850000, rent: 0 },
+      { cat: 'Carro', icon: '🏎️', name: 'Lambor Aventor V12', base: 2400000, rent: 0 },
+      // Imóveis
+      { cat: 'Imóvel', icon: '🏢', name: 'Kitnet no Centro', base: 140000, rent: 950 },
+      { cat: 'Imóvel', icon: '🏠', name: 'Apartamento Padrão', base: 350000, rent: 2400 },
+      { cat: 'Imóvel', icon: '🏢', name: 'Cobertura Beira-Mar', base: 1100000, rent: 7800 },
+      { cat: 'Imóvel', icon: '🏰', name: 'Mansão Condomínio', base: 3500000, rent: 22000 },
+      // Navios
+      { cat: 'Navio', icon: '🚤', name: 'Lancha Phantom 30 Pés', base: 480000, rent: 2500 },
+      { cat: 'Navio', icon: '🛳️', name: 'Iate Azimut 80 Pés', base: 6500000, rent: 35000 },
+      { cat: 'Navio', icon: '🚢', name: 'Navio Cargueiro Titan', base: 25000000, rent: 160000 },
+      // Ilhas
+      { cat: 'Ilha', icon: '🏝️', name: 'Ilha Privativa Costa Verde', base: 15000000, rent: 85000 },
+      { cat: 'Ilha', icon: '🌴', name: 'Ilha Resort Paradisíaca', base: 60000000, rent: 380000 }
+    );
+
+    // 2. Sobrescreve o gerador para garantir carros e todas as categorias sempre no mercado
+    generateItem = function(forcedCat = null) {
+      const pool = forcedCat ? CATALOG.filter(i => i.cat === forcedCat) : CATALOG;
+      const template = pool[Math.floor(Math.random() * pool.length)];
+      const condition = Math.floor(Math.random() * 56) + 40;
+      const marketValue = Math.round(template.base * (0.7 + (condition / 100) * 0.5));
+      const factor = 0.78 + Math.random() * 0.37;
+      const askPrice = Math.round(marketValue * factor);
+
+      return {
+        id: Date.now() + Math.random(),
+        cat: template.cat,
+        icon: template.icon,
+        name: template.name,
+        condition,
+        marketValue,
+        askPrice,
+        rent: template.rent,
+        reformed: false,
+        offer: null
+      };
+    };
+
+    refreshMarket = function(paid) {
+      if (paid) {
+        if (state.cash < 500) return showToast('Saldo insuficiente!');
+        state.cash -= 500;
+      }
+      state.market = [
+        generateItem('Moto'),
+        generateItem('Moto'),
+        generateItem('Carro'),
+        generateItem('Carro'),
+        generateItem('Carro'),
+        generateItem('Imóvel'),
+        generateItem('Imóvel'),
+        generateItem('Navio'),
+        generateItem('Ilha')
+      ];
+      saveGame();
+      updateUI();
+      if (paid) showToast('Novas oportunidades disponíveis!');
+    };
+
     loadGame();
   </script>
 </body>
 </html>
+
