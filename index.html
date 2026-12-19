@@ -657,7 +657,180 @@
     // BLOCO DE ATUALIZAÇÕES FUTURAS (SEMPRE AQUI)
     // ==========================================
 
+      // ==========================================
+    // ATUALIZAÇÃO 2: CONCESSIONÁRIA AUTOMÁTICA
+    // ==========================================
+
+    // Inicializa dados da concessionária se ainda não existirem
+    function initDealership() {
+      if (!state.dealer) {
+        state.dealer = {
+          opened: false,
+          slots: 4,
+          slotCost: 15000,
+          marketingLevel: 1,
+          marketingCost: 10000,
+          totalSold: 0,
+          totalProfit: 0
+        };
+      }
+    }
+
+    function openDealership() {
+      initDealership();
+      state.dealer.opened = true;
+      showToast('🎉 Concessionária inaugurada! Coloque veículos no pátio.');
+      save();
+      renderAll();
+    }
+
+    function upgradeSlots() {
+      initDealership();
+      if (state.cash < state.dealer.slotCost) return showToast('Saldo insuficiente!');
+      state.cash -= state.dealer.slotCost;
+      state.dealer.slots += 2;
+      state.dealer.slotCost = Math.round(state.dealer.slotCost * 2.2);
+      showToast(`Pátio expandido para ${state.dealer.slots} vagas!`);
+      save();
+      renderAll();
+    }
+
+    function upgradeMarketing() {
+      initDealership();
+      if (state.cash < state.dealer.marketingCost) return showToast('Saldo insuficiente!');
+      state.cash -= state.dealer.marketingCost;
+      state.dealer.marketingLevel += 1;
+      state.dealer.marketingCost = Math.round(state.dealer.marketingCost * 2.5);
+      showToast(`Marketing Nível ${state.dealer.marketingLevel}! Clientes mais rápidos.`);
+      save();
+      renderAll();
+    }
+
+    // Colocar ou tirar veículo do pátio da concessionária
+    function toggleShowroom(id) {
+      initDealership();
+      const item = state.assets.find(a => a.id === id);
+      if (!item) return;
+
+      if (!item.inShowroom) {
+        const onFloor = state.assets.filter(a => a.inShowroom).length;
+        if (onFloor >= state.dealer.slots) {
+          return showToast(`Pátio lotado (${onFloor}/${state.dealer.slots})! Expanda as vagas.`);
+        }
+        // Define preço de etiqueta com 22% de margem sobre o valor de mercado
+        item.tagPrice = Math.round(item.marketValue * 1.22);
+        item.inShowroom = true;
+        showToast(`${item.name} exposto na loja por ${fmt(item.tagPrice)}!`);
+      } else {
+        item.inShowroom = false;
+        showToast(`${item.name} recolhido para a garagem.`);
+      }
+      save();
+      renderAll();
+    }
+
+    // Motor em tempo real: clientes compram carros da loja automaticamente
+    setInterval(() => {
+      if (!state.company) return;
+      initDealership();
+      if (!state.dealer.opened) return;
+
+      const carsForSale = state.assets.filter(a => a.inShowroom);
+      if (carsForSale.length === 0) return;
+
+      // Chance de venda a cada 4 segundos aumenta com o nível de marketing e quantidade de carros
+      const chance = Math.min(0.85, 0.25 + (state.dealer.marketingLevel * 0.12) + (carsForSale.length * 0.05));
+      if (Math.random() < chance) {
+        const soldItem = carsForSale[Math.floor(Math.random() * carsForSale.length)];
+        const idx = state.assets.findIndex(a => a.id === soldItem.id);
+        if (idx !== -1) {
+          const salePrice = soldItem.tagPrice || Math.round(soldItem.marketValue * 1.20);
+          const profit = salePrice - soldItem.paidPrice;
+          state.cash += salePrice;
+          state.dealer.totalSold += 1;
+          state.dealer.totalProfit += profit;
+          state.assets.splice(idx, 1);
+
+          showToast(`🤝 Cliente comprou ${soldItem.name} por ${fmt(salePrice)}! (+${fmt(profit)})`);
+          save();
+          renderAll();
+        }
+      }
+    }, 4500);
+
+    // Injeta o painel da Concessionária na aba Negócios
+    const prevRenderAll = renderAll;
+    renderAll = function() {
+      initDealership();
+      prevRenderAll();
+
+      const tabBiz = document.getElementById('tab-business');
+      let dealerBox = document.getElementById('dealership-panel');
+      if (!dealerBox) {
+        dealerBox = document.createElement('div');
+        dealerBox.id = 'dealership-panel';
+        // Insere logo abaixo do card azul de Renda Passiva
+        tabBiz.insertBefore(dealerBox, tabBiz.children[2]);
+      }
+
+      const onFloor = state.assets.filter(a => a.inShowroom).length;
+
+      if (!state.dealer.opened) {
+        dealerBox.innerHTML = `
+          <div class="card" style="border:2px solid #2563eb; background:#eff6ff;">
+            <h3 style="font-size:17px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">🏢 Abrir Concessionária de Veículos</h3>
+            <p style="font-size:13px; color:#334155; margin-bottom:12px;">Exponha suas motos e carros no pátio para clientes comprarem automaticamente o tempo todo!</p>
+            <button class="btn btn-blue" onclick="openDealership()">Inaugurar Loja (Grátis)</button>
+          </div>
+        `;
+      } else {
+        dealerBox.innerHTML = `
+          <div class="card" style="border:1px solid #cbd5e1;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:16px; font-weight:800;">🏪 Pátio: ${state.company} Motors</h3>
+                <span style="font-size:12px; color:var(--green); font-weight:700;">● Loja Aberta (Clientes comprando ao vivo)</span>
+              </div>
+              <span style="background:#eff6ff; color:#2563eb; padding:4px 10px; border-radius:10px; font-size:12px; font-weight:800;">Vagas: ${onFloor}/${state.dealer.slots}</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:12px; font-size:12px;">
+              <div>Veículos Vendidos: <strong style="display:block; font-size:15px;">${state.dealer.totalSold}</strong></div>
+              <div>Lucro na Loja: <strong style="display:block; font-size:15px; color:var(--green);">${fmt(state.dealer.totalProfit)}</strong></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn btn-blue btn-sm" style="width:100%;" onclick="upgradeSlots()">➕ +2 Vagas (${fmt(state.dealer.slotCost)})</button>
+              <button class="btn btn-green btn-sm" style="width:100%;" onclick="upgradeMarketing()">📢 Marketing Nv.${state.dealer.marketingLevel} (${fmt(state.dealer.marketingCost)})</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Atualiza os botões dos veículos na lista para permitir colocar no pátio da loja
+      if (state.assets.length > 0 && state.dealer.opened) {
+        const cards = document.querySelectorAll('#assets-list .card');
+        state.assets.forEach((item, index) => {
+          if (!cards[index]) return;
+          if (item.cat === 'Carro' || item.cat === 'Moto') {
+            const btnRow = cards[index].querySelector('div[style*="display:flex; gap:8px;"]');
+            if (btnRow && !btnRow.querySelector('.btn-showroom')) {
+              const showroomBtn = document.createElement('button');
+              showroomBtn.className = 'btn btn-sm btn-showroom';
+              showroomBtn.style.flex = '1';
+              showroomBtn.style.background = item.inShowroom ? '#f59e0b' : '#10b981';
+              showroomBtn.style.color = item.inShowroom ? '#000' : '#fff';
+              showroomBtn.textContent = item.inShowroom ? '🏪 No Pátio (Tirar)' : '🏪 Expor na Loja';
+              showroomBtn.onclick = () => toggleShowroom(item.id);
+              btnRow.prepend(showroomBtn);
+            }
+          }
+        });
+      }
+    };
+
     load();
   </script>
 </body>
 </html>
+
