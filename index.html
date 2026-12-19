@@ -876,6 +876,80 @@
       if (dayEl && dayEl.parentElement) dayEl.parentElement.innerHTML = `${rank} • Dia <span id="ui-day-num">${state.day}</span>`;
     };
 
+    // === ATUALIZAÇÃO 5: NOTÍCIAS DE MERCADO & CONTRAPROPOSTA ===
+    const NEWS_EVENTS = [
+      { text: '⛽ Alta da gasolina: Carros com 30% de desconto!', cat: 'Carro', mult: 0.70, type: 'down' },
+      { text: '🏎️ Feirão de luxo: Carros valorizados em +35%!', cat: 'Carro', mult: 1.35, type: 'up' },
+      { text: '🏗️ Queda nos juros: Imóveis 25% mais baratos!', cat: 'Imóvel', mult: 0.75, type: 'down' },
+      { text: '🏖️ Verão recorde: Imóveis e Ilhas +40% mais caros!', cat: 'Imóvel', mult: 1.40, type: 'up' },
+      { text: '⚓ Porto aquecido: Navios e Iates valorizados +35%!', cat: 'Navio', mult: 1.35, type: 'up' },
+      { text: '🏍️ Demanda por entregas: Motos valorizadas +30%!', cat: 'Moto', mult: 1.30, type: 'up' }
+    ];
+
+    function rollNews() {
+      state.news = NEWS_EVENTS[Math.floor(Math.random() * NEWS_EVENTS.length)];
+    }
+
+    // Contra-proposta: tenta arrancar +18% do comprador
+    function counterOffer(id) {
+      const item = state.assets.find(i => i.id === id);
+      if (!item || !item.offer) return;
+      if (Math.random() < 0.58) {
+        item.offer = Math.round(item.offer * 1.18);
+        showToast('🤝 Cliente topou pagar mais: ' + fmt(item.offer) + '!');
+      } else {
+        item.offer = null;
+        showToast('😤 O cliente achou caro e desistiu da compra!');
+      }
+      save(); renderAll();
+    }
+
+    // Atualiza notícia ao passar o dia
+    const prevNextDay = nextDay;
+    nextDay = function() {
+      rollNews();
+      prevNextDay();
+    };
+
+    // Injeta o banner de notícia e o botão de contra-proposta na tela
+    const r5 = renderAll;
+    renderAll = function() {
+      if (!state.news) rollNews();
+      r5();
+
+      // 1. Banner de Notícia Econômica no Mercado
+      const mTab = document.getElementById('tab-market');
+      let nBox = document.getElementById('news-banner');
+      if (!nBox) { nBox = document.createElement('div'); nBox.id = 'news-banner'; mTab.insertBefore(nBox, mTab.children[1]); }
+      const isUp = state.news.type === 'up';
+      nBox.innerHTML = `
+        <div style="background:${isUp ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${isUp ? '#10b981' : '#ef4444'}; color:${isUp ? '#065f46' : '#991b1b'}; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:700; margin-bottom:12px;">
+          📰 MERCADO AO VIVO: ${state.news.text}
+        </div>`;
+
+      // 2. Aplica o efeito da notícia nos preços do Mercado e adiciona botão Contra-proposta
+      state.market.forEach(m => {
+        if (!m.newsApplied && m.cat === state.news.cat) {
+          m.basePrice = Math.round(m.basePrice * state.news.mult);
+          m.newsApplied = true;
+        }
+      });
+
+      document.querySelectorAll('#assets-list .card').forEach((card, idx) => {
+        const item = state.assets[idx];
+        if (!item || !item.offer) return;
+        const offerDiv = card.querySelector('div[style*="background:#eff6ff"]');
+        if (offerDiv && !offerDiv.querySelector('.btn-counter')) {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-sm btn-counter';
+          btn.style.cssText = 'margin-top:6px; width:100%; background:#2563eb; color:#fff;';
+          btn.textContent = '🗣️ Pedir +18% (Contra-proposta)';
+          btn.onclick = () => counterOffer(item.id);
+          offerDiv.appendChild(btn);
+        }
+      });
+    };
+
 
     load();
   </script>
