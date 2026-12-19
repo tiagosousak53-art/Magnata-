@@ -828,6 +828,54 @@
         });
       }
     };
+    // === ATUALIZAÇÃO 4: LEILÃO RELÂMPAGO & PATENTES ===
+    function rollAuction() {
+      const t = CATALOG[Math.floor(Math.random() * CATALOG.length)];
+      const cond = Math.floor(Math.random() * 25) + 30; // 30% a 55% estado
+      const bid = Math.round(t.base * 0.52); // 48% de desconto
+      state.auction = { id: Date.now(), cat: t.cat, icon: t.icon, color: t.color, name: t.name, cond, bid, base: t.base, rent: t.rent };
+    }
+    function buyAuction() {
+      if (!state.auction) return;
+      if (state.cash < state.auction.bid) return showToast('Saldo insuficiente para arrematar!');
+      const a = state.auction;
+      state.cash -= a.bid;
+      state.assets.push({ ...a, basePrice: a.bid, paidPrice: a.bid, marketValue: a.base, reformed: false, offer: null });
+      showToast('🔨 Arrematado no leilão: ' + a.name + '!');
+      rollAuction();
+      save(); renderAll();
+    }
+    const r4 = renderAll;
+    renderAll = function() {
+      if (!state.auction) rollAuction();
+      r4();
+      // 1. Injeta card do Leilão no topo da aba Mercado
+      const mTab = document.getElementById('tab-market');
+      let aBox = document.getElementById('auction-box');
+      if (!aBox) { aBox = document.createElement('div'); aBox.id = 'auction-box'; mTab.insertBefore(aBox, mTab.children[1]); }
+      const a = state.auction;
+      aBox.innerHTML = `
+        <div class="card" style="border:2px solid #f59e0b; background:#fffbeb;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="background:#f59e0b; color:#000; font-size:11px; font-weight:800; padding:3px 8px; border-radius:8px;">🔨 LEILÃO RELÂMPAGO (-48%)</span>
+            <span style="font-size:12px; color:#92400e; font-weight:700;">Estado: ${a.cond}%</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong style="font-size:16px; color:#111827;">${a.name}</strong>
+              <div style="font-size:12px; color:#6b7280;">Tabela: <s>${fmt(a.base)}</s> • Lance: <strong style="color:#059669; font-size:14px;">${fmt(a.bid)}</strong></div>
+            </div>
+            <button class="btn btn-sm" style="background:#f59e0b; color:#000;" onclick="buyAuction()">Arrematar</button>
+          </div>
+        </div>`;
+
+      // 2. Atualiza patente no Perfil
+      const fVal = Number(document.getElementById('ui-fortune-total').textContent.replace(/\D/g, '')) || 0;
+      const rank = fVal >= 1e9 ? '👑 Bilionário' : fVal >= 5e7 ? '💎 Magnata' : fVal >= 1e6 ? '🏆 Milionário' : fVal >= 1e5 ? '💼 Empresário' : '🔑 Negociador Iniciante';
+      const dayEl = document.getElementById('ui-day-num');
+      if (dayEl && dayEl.parentElement) dayEl.parentElement.innerHTML = `${rank} • Dia <span id="ui-day-num">${state.day}</span>`;
+    };
+
 
     load();
   </script>
