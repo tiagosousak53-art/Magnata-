@@ -484,5 +484,117 @@
     loadLocal();
     updateUI();
   </script>
+  <!-- ATUALIZACAO FINAL: ABAS + EMPRESAS + FOTOS REAIS -->
+<div id="sec-conta" style="display:none;padding:16px">
+  <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#0d9488);border-radius:18px;padding:20px;margin-bottom:14px">
+    <div style="font-size:12px;color:#cbd5e1">IMPÉRIO BANK • BLACK</div>
+    <div style="font-size:12px;color:#94a3b8;margin-top:16px">Saldo em conta</div>
+    <div id="cardSaldoReal" style="font-size:28px;font-weight:900;color:#10b981">R$ 50.000</div>
+  </div>
+  <div style="background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Lucro/s:</span><strong id="contaRenda" style="color:#10b981">+R$ 0/s</strong></div>
+    <div style="display:flex;justify-content:space-between"><span>Fortuna Total:</span><strong id="contaPatrimonio" style="color:#60a5fa">R$ 50.000</strong></div>
+  </div>
+</div>
+
+<div id="sec-empresas" style="display:none;padding:16px">
+  <div style="background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px">
+    <div style="font-weight:800;margin-bottom:8px">Abrir Minha Empresa</div>
+    <input id="novaEmpresaNome" class="input" placeholder="Nome da empresa (ex: Garcia Motors)" />
+    <select id="novaEmpresaTipo" class="input">
+      <option value="Loja de Carros|25000|180">Loja de Carros — R$ 25.000 (+R$ 180/s)</option>
+      <option value="Revenda de Motos|12000|85">Revenda de Motos — R$ 12.000 (+R$ 85/s)</option>
+      <option value="Construtora|120000|950">Construtora — R$ 120.000 (+R$ 950/s)</option>
+    </select>
+    <button class="btn-buy" style="padding:12px" onclick="criarEmpresa()">Abrir Empresa</button>
+  </div>
+  <div id="listaEmpresas"></div>
+</div>
+
+<div id="sec-perfil" style="display:none;padding:16px">
+  <div style="font-size:12px;color:#9ca3af">Fortuna Total</div>
+  <div id="perfilFortuna" style="font-size:28px;font-weight:900;color:#10b981;margin-bottom:12px">R$ 50.000</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+    <div style="background:#111827;padding:10px;border-radius:10px;border-left:4px solid #2563eb"><small style="color:#9ca3af">Saldo</small><div id="pBoxSaldo" style="font-weight:800">R$ 50.000</div></div>
+    <div style="background:#111827;padding:10px;border-radius:10px;border-left:4px solid #ef4444"><small style="color:#9ca3af">Empresas</small><div id="pBoxEmp" style="font-weight:800">R$ 0</div></div>
+    <div style="background:#111827;padding:10px;border-radius:10px;border-left:4px solid #10b981"><small style="color:#9ca3af">Veículos</small><div id="pBoxVei" style="font-weight:800">R$ 0</div></div>
+    <div style="background:#111827;padding:10px;border-radius:10px;border-left:4px solid #8b5cf6"><small style="color:#9ca3af">Imóveis/Ilhas</small><div id="pBoxImo" style="font-weight:800">R$ 0</div></div>
+  </div>
+  <div id="perfilGaragem" class="grid" style="padding:0"></div>
+</div>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:#090d16;border-top:1px solid #1f2937;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0 14px;z-index:90">
+  <button onclick="mudarAba('conta',this)" class="nb" style="background:none;border:none;color:#9ca3af;font-weight:700;font-size:12px">💳<br>Conta</button>
+  <button onclick="mudarAba('empresas',this)" class="nb" style="background:none;border:none;color:#9ca3af;font-weight:700;font-size:12px">🏢<br>Empresas</button>
+  <button onclick="mudarAba('loja',this)" class="nb" style="background:none;border:none;color:#60a5fa;font-weight:700;font-size:12px">🚘<br>Loja</button>
+  <button onclick="mudarAba('perfil',this)" class="nb" style="background:none;border:none;color:#9ca3af;font-weight:700;font-size:12px">👤<br>Perfil</button>
+</div>
+
+<style>
+  .work-area{display:none!important}
+  #catalogGrid{grid-template-columns:1fr!important}
+  #catalogGrid .card{background:linear-gradient(135deg,#1d4ed8,#2563eb)!important;border:none!important}
+  #catalogGrid .card-img{height:155px!important}
+</style>
+
+<script>
+  if(state.money===5000&&Object.keys(state.owned).length===0){state.money=50000;saveLocal();}
+  let empList=JSON.parse(localStorage.getItem('imp_emp')||'[]');
+  const _oldInc=calcIncome;
+  calcIncome=()=>_oldInc()+empList.reduce((a,b)=>a+b.renda,0);
+
+  function mudarAba(aba,btn){
+    document.querySelectorAll('.nb').forEach(b=>b.style.color='#9ca3af');
+    if(btn)btn.style.color='#60a5fa';
+    document.getElementById('tabsBar').style.display=aba==='loja'?'flex':'none';
+    document.getElementById('catalogGrid').style.display=aba==='loja'?'grid':'none';
+    document.getElementById('sec-conta').style.display=aba==='conta'?'block':'none';
+    document.getElementById('sec-empresas').style.display=aba==='empresas'?'block':'none';
+    document.getElementById('sec-perfil').style.display=aba==='perfil'?'block':'none';
+    syncExtras();
+  }
+
+  function criarEmpresa(){
+    const nome=document.getElementById('novaEmpresaNome').value.trim();
+    const [ramo,c,r]=document.getElementById('novaEmpresaTipo').value.split('|');
+    if(!nome||state.money<+c)return alert('Preencha o nome ou verifique seu saldo.');
+    state.money-=+c; empList.push({nome,ramo,custo:+c,renda:+r});
+    localStorage.setItem('imp_emp',JSON.stringify(empList));
+    document.getElementById('novaEmpresaNome').value='';
+    saveLocal(); updateUI(); syncExtras();
+  }
+
+  function syncExtras(){
+    let vV=0,vI=0,vE=empList.reduce((a,b)=>a+b.custo,0);
+    CATALOG.forEach(i=>{const q=state.owned[i.id]||0;if(i.cat==='Moto'||i.cat==='Carro')vV+=q*i.price;else vI+=q*i.price;});
+    const fort=state.money+vV+vI+vE;
+    ['cardSaldoReal','pBoxSaldo'].forEach(id=>document.getElementById(id).textContent=fmt(state.money));
+    document.getElementById('contaRenda').textContent='+'+fmt(calcIncome())+'/s';
+    ['contaPatrimonio','perfilFortuna'].forEach(id=>document.getElementById(id).textContent=fmt(fort));
+    document.getElementById('pBoxEmp').textContent=fmt(vE);
+    document.getElementById('pBoxVei').textContent=fmt(vV);
+    document.getElementById('pBoxImo').textContent=fmt(vI);
+    document.getElementById('listaEmpresas').innerHTML=empList.map(e=>`<div style="background:#111827;padding:12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between"><div><b>${e.nome}</b><br><small style="color:#9ca3af">${e.ramo}</small></div><b style="color:#10b981">+${fmt(e.renda)}/s</b></div>`).join('');
+    document.getElementById('perfilGaragem').innerHTML=CATALOG.filter(i=>state.owned[i.id]>0).map(i=>`<div class="card"><img class="card-img" src="${i.img}"><div class="card-body"><div class="card-title">${i.name} (${state.owned[i.id]}x)</div></div></div>`).join('');
+  }
+
+  const TERMOS={m1:'Honda Super Cub',m2:'Honda CB650R',m3:'BMW S1000RR',m4:'Ducati Panigale V4',c1:'Honda Civic',c2:'Toyota Fortuner',c3:'BMW M4',c4:'Porsche 911',c5:'Ferrari F8',c6:'Lamborghini Aventador',i1:'Studio apartment',i2:'Condominium',i3:'Penthouse',i4:'Mansion',l1:'Yacht',l2:'Superyacht',l3:'Tropical island',l4:'Maldives'};
+  (async()=>{
+    const cache=JSON.parse(localStorage.getItem('imp_img_ok')||'{}');
+    for(const i of CATALOG){
+      if(cache[i.id]){i.img=cache[i.id];continue;}
+      try{
+        const u='https://'+'en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(TERMOS[i.id]||i.name)+'&gsrlimit=1&prop=pageimages&pithumbsize=500&format=json&origin=*';
+        const d=await(await fetch(u)).json();
+        const p=d&&d.query&&d.query.pages?Object.values(d.query.pages)[0]:null;
+        if(p&&p.thumbnail){i.img=p.thumbnail.source;cache[i.id]=i.img;}
+      }catch(e){}
+    }
+    localStorage.setItem('imp_img_ok',JSON.stringify(cache));
+    renderGrid(); syncExtras();
+  })();
+  setInterval(syncExtras,1000); updateUI(); syncExtras();
+</script>
+
 </body>
 </html>
