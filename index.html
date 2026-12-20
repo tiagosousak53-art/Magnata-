@@ -3,1216 +3,486 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Império dos Negócios</title>
+  <title>Império Real — Magnata</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
+      --bg: #090d16;
+      --card: #111827;
+      --accent: #10b981;
       --blue: #2563eb;
-      --green: #10b981;
-      --purple: #8b5cf6;
-      --orange: #f59e0b;
-      --red: #ef4444;
-      --border: #e5e7eb;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --border: #1f2937;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
-    main { padding: 18px 16px; max-width: 540px; margin: 0 auto; }
-    h1.page-title { font-size: 28px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.5px; }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-    .btn { border: none; border-radius: 12px; padding: 12px 16px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; transition: 0.1s; }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
-    .bank-card {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #0d9488 100%);
-      color: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 20px rgba(15,23,42,0.2);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 13, 22, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
     }
-    .bank-card .top { display: flex; justify-content: space-between; font-size: 13px; opacity: 0.8; margin-bottom: 18px; }
-    .bank-card .balance { font-size: 26px; font-weight: 800; margin: 4px 0 14px; }
-    .click-rate-bar { background: rgba(255,255,255,0.12); padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
-    .tap-zone {
-      background: var(--card); border-radius: 20px; height: 220px; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; text-align: center; cursor: pointer; user-select: none;
-      border: 2px dashed #cbd5e1; margin-top: 12px;
+    .brand { font-weight: 900; font-size: 1.1rem; color: var(--accent); letter-spacing: 0.5px; }
+    .user-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 13px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
-    .tap-zone:active { background: #f1f5f9; transform: scale(0.99); }
-    .garage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .garage-box {
-      color: #fff; border-radius: 14px; height: 88px; padding: 10px;
-      display: flex; flex-direction: column; justify-content: space-between; font-weight: 700; font-size: 14px; cursor: pointer;
+
+    .stats-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      padding: 14px 16px; background: #0d1320; border-bottom: 1px solid var(--border);
     }
-    .shop-bar { background: var(--blue); color: #fff; border-radius: 14px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; overflow: hidden; margin-bottom: 16px; }
-    .shop-btn { padding: 12px 6px; font-size: 13px; font-weight: 700; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.2); }
-    .shop-btn:last-child { border-right: none; }
-    .showroom-card {
-      border-radius: 18px; padding: 16px; color: #fff; margin-bottom: 12px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    .stat-box {
+      background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
     }
-    .option-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 18px; }
-    .option-grid.two { grid-template-columns: repeat(2, 1fr); }
-    .opt-card { background: #f1f5f9; border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; }
-    .opt-card.selected { background: var(--blue); color: #fff; }
-    .opt-card strong { display: block; font-size: 16px; margin-bottom: 4px; }
-    .opt-card span { font-size: 12px; opacity: 0.85; }
-    .fortune-header { font-size: 30px; font-weight: 900; margin-bottom: 4px; }
-    .fortune-bar { height: 12px; border-radius: 8px; background: #e2e8f0; display: flex; overflow: hidden; margin: 12px 0 18px; gap: 3px; }
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .stat-tile { background: var(--card); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
-    .stat-color { width: 12px; height: 34px; border-radius: 6px; flex-shrink: 0; }
-    .stat-tile small { color: var(--muted); font-size: 12px; display: block; }
-    .stat-tile strong { font-size: 14px; font-weight: 800; }
-    nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 100;
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .stat-val.blue { color: #60a5fa; }
+
+    .work-area { padding: 14px 16px 6px; }
+    .btn-work {
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-weight: 800; font-size: 1rem; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
     }
-    nav button {
-      background: none; border: none; color: #9ca3af; font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1;
+    .btn-work:active { transform: scale(0.98); }
+
+    .tabs {
+      display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto;
     }
-    nav button.active { color: var(--blue); }
-    nav button .ico { font-size: 20px; }
-    .hidden { display: none !important; }
-    #toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff;
-      padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: 0.25s; pointer-events: none;
+    .tab {
+      padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.82rem; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
     }
-    #toast.show { opacity: 1; }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px; padding: 4px 16px 20px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-img {
+      width: 100%; height: 125px; object-fit: cover; background: #1f2937; display: block;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .card-cat { font-size: 0.68rem; color: #60a5fa; font-weight: 700; text-transform: uppercase; }
+    .card-title { font-size: 0.92rem; font-weight: 700; margin: 3px 0; color: #fff; }
+    .card-info { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .card-price { font-size: 0.95rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+    .btn-buy, .btn-sell {
+      width: 100%; padding: 9px; border: none; border-radius: 8px;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn-buy { background: var(--blue); color: #fff; }
+    .btn-buy:disabled { background: #1f2937; color: #6b7280; cursor: not-allowed; }
+    .btn-sell { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); margin-top: 6px; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 380px; padding: 20px;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 6px; }
+    .modal p { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+    .input {
+      width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 0.9rem;
+    }
+    .row-btns { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-modal { flex: 1; padding: 11px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-login { background: var(--accent); color: #fff; }
+    .btn-reg { background: var(--blue); color: #fff; }
+    .btn-close { width: 100%; margin-top: 10px; padding: 9px; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 10px; }
+    .msg { font-size: 0.8rem; margin-top: 8px; text-align: center; min-height: 18px; }
   </style>
 </head>
 <body>
 
-  <div id="cover-screen" style="position:fixed; inset:0; background:linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #0f172a 100%); z-index:500; display:flex; flex-direction:column; justify-content:space-between; padding:26px 18px; text-align:center; color:#fff;">
-    <div>
-      <span style="background:rgba(37,99,235,0.25); color:#60a5fa; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700;">SIMULADOR DE NEGÓCIOS & MAGNATA</span>
-      <h1 style="font-size:28px; font-weight:900; margin-top:8px;">IMPÉRIO DOS NEGÓCIOS</h1>
-      <p style="color:#94a3b8; font-size:13px; margin-top:4px;">Compre, reforme e negocie motos, carros, imóveis, navios e ilhas</p>
-    </div>
+  <header>
+    <div class="brand">IMPÉRIO REAL</div>
+    <button class="user-btn" id="btnAccount" onclick="openAuth()">Entrar / Salvar</button>
+  </header>
 
-    <div style="position:relative; height:195px; background:linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%); border-radius:22px; border:1px solid #334155; overflow:hidden; display:flex; align-items:flex-end; justify-content:center; padding-bottom:14px;">
-      <div style="position:absolute; left:18px; bottom:22px; font-size:90px; opacity:0.85;">🏢</div>
-      <div style="position:absolute; right:20px; top:16px; font-size:36px; opacity:0.35;">🏙️</div>
-      <div style="position:relative; z-index:2; font-size:98px; line-height:1; margin-right:22px;">🤵🏻‍♂️</div>
-      <div style="position:relative; z-index:3; font-size:70px; line-height:1; margin-left:-16px;">🏎️</div>
-      <div style="position:absolute; bottom:0; left:0; right:0; height:24px; background:#090d16; border-top:2px solid #334155;"></div>
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">Saldo em Caixa</div>
+      <div class="stat-val" id="uiMoney">R$ 5.000</div>
     </div>
-
-    <div style="background:#1e293b; padding:16px; border-radius:18px; border:1px solid #334155;">
-      <label style="display:block; text-align:left; font-size:13px; color:#cbd5e1; font-weight:600; margin-bottom:8px;">Nome da sua Empresa / Loja:</label>
-      <input type="text" id="setup-company-name" placeholder="Ex: Garcia Motors & Imóveis" maxlength="26" style="width:100%; padding:12px; border-radius:12px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:15px; margin-bottom:12px; outline:none;" />
-      <button class="btn btn-blue" onclick="enterGame()">Entrar no Império 🚀</button>
+    <div class="stat-box">
+      <div class="stat-label">Lucro / Segundo</div>
+      <div class="stat-val blue" id="uiIncome">+R$ 0/s</div>
     </div>
   </div>
 
-  <div id="toast">Mensagem</div>
-
-  <main id="tab-market">
-    <h1 class="page-title">Mercado</h1>
-    <div class="garage-grid">
-      <div class="garage-box" style="background:linear-gradient(135deg,#1e293b,#334155);" onclick="filterShop('Moto')">
-        <span>🏍️</span><span>Motos</span>
-      </div>
-      <div class="garage-box" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);" onclick="filterShop('Carro')">
-        <span>🏎️</span><span>Carros</span>
-      </div>
-      <div class="garage-box" style="background:linear-gradient(135deg,#0f766e,#14b8a6);" onclick="filterShop('Imóvel')">
-        <span>🏢</span><span>Imóveis</span>
-      </div>
-    </div>
-    <div class="shop-bar">
-      <div class="shop-btn" onclick="filterShop('Todos')">Todos</div>
-      <div class="shop-btn" onclick="filterShop('Navio')">🚢 Navios</div>
-      <div class="shop-btn" onclick="filterShop('Ilha')">🏝️ Ilhas</div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong id="shop-cat-title" style="font-size:17px;">Salão de Ofertas</strong>
-      <button onclick="refreshMarket(true)" style="background:#eff6ff; color:#2563eb; border:none; padding:7px 12px; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer;">🔄 Atualizar ($ 500)</button>
-    </div>
-    <div id="market-list"></div>
-  </main>
-
-  <div id="buy-modal" class="hidden" style="position:fixed; inset:0; background:#fff; z-index:300; overflow-y:auto; padding:18px 16px 40px;">
-    <div style="max-width:540px; margin:0 auto;">
-      <button onclick="closeBuyModal()" style="background:none; border:none; font-size:20px; font-weight:700; cursor:pointer; margin-bottom:10px;">← Voltar</button>
-      <h2 id="modal-item-name" style="font-size:24px; font-weight:800;">Nome do Bem</h2>
-      <p id="modal-item-base" style="color:var(--muted); font-size:14px; margin-bottom:16px;">Preço base: $ 0</p>
-
-      <div style="background:#f8fafc; border-radius:20px; padding:24px; text-align:center; margin-bottom:20px; border:1px solid var(--border);">
-        <div id="modal-item-icon" style="font-size:80px;">🏎️</div>
-        <div id="modal-item-cond" style="font-size:13px; font-weight:700; color:var(--green); margin-top:8px;">Estado: 85%</div>
-      </div>
-
-      <h3 style="font-size:16px; font-weight:700;">Motor / Estrutura</h3>
-      <div class="option-grid" id="engine-options">
-        <div class="opt-card selected" onclick="selectEngine(0, this)"><strong>DF</strong><span>Padrão</span></div>
-        <div class="opt-card" onclick="selectEngine(0.15, this)"><strong>BST</strong><span>+ 15%</span></div>
-        <div class="opt-card" onclick="selectEngine(0.35, this)"><strong>S+</strong><span>+ 35%</span></div>
-      </div>
-
-      <h3 style="font-size:16px; font-weight:700;">Equipamento / Acabamento</h3>
-      <div class="option-grid two" id="equip-options">
-        <div class="opt-card selected" onclick="selectEquip(0, this)"><strong>Padrão</strong><span>Original</span></div>
-        <div class="opt-card" onclick="selectEquip(0.40, this)"><strong>Premium</strong><span>+ 40%</span></div>
-      </div>
-
-      <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:10px;">
-        <div style="font-size:18px; font-weight:800; margin-bottom:12px;">Resumo: <span id="modal-final-price">$ 0</span></div>
-        <button class="btn btn-blue" onclick="confirmPurchase()">Comprar Agora</button>
-        <div style="text-align:center; font-size:13px; color:var(--muted); margin-top:10px;">Saldo: <span id="modal-user-cash">$ 0</span></div>
-      </div>
-    </div>
+  <div class="work-area">
+    <button class="btn-work" onclick="workClick()">FECHAR NEGÓCIO (+R$ 250)</button>
   </div>
 
-  <!-- ABA 2: NEGÓCIOS (MINHA LOJA, REFORMA E PROPOSTAS DE VENDA) -->
-  <main id="tab-business" class="hidden">
-    <h1 class="page-title" id="ui-company-title">Minha Empresa</h1>
-    <div class="card" style="background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff;">
-      <div style="font-size:13px; opacity:0.85;">Renda Passiva / Dia</div>
-      <div style="font-size:26px; font-weight:900; margin:4px 0 12px;" id="ui-passive-income">$ 0</div>
-      <button onclick="nextDay()" style="background:#f59e0b; color:#000; border:none; padding:10px 16px; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer; width:100%;">⏭️ Avançar Dia (Receber Propostas & Renda)</button>
-    </div>
+  <div class="tabs" id="tabsBar">
+    <button class="tab active" onclick="setTab('todos', this)">Todos</button>
+    <button class="tab" onclick="setTab('Moto', this)">Motos</button>
+    <button class="tab" onclick="setTab('Carro', this)">Carros</button>
+    <button class="tab" onclick="setTab('Imovel', this)">Apartamentos & Mansões</button>
+    <button class="tab" onclick="setTab('Ilha', this)">Iates & Ilhas</button>
+    <button class="tab" onclick="setTab('meus', this)">Meus Bens</button>
+  </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 10px;">
-      <strong style="font-size:17px;">Meu Estoque & Bens (<span id="ui-assets-count">0</span>)</strong>
-    </div>
-    <div id="assets-list"></div>
-  </main>
+  <div class="grid" id="catalogGrid"></div>
 
-  <!-- ABA 3: GANHOS (CARTÃO BANCÁRIO & CLIQUE) -->
-  <main id="tab-earn" class="hidden">
-    <h1 class="page-title">Ganhos</h1>
-    <div class="bank-card">
-      <div class="top"><span>**** 7439</span><span>05/28</span></div>
-      <div class="label">Saldo em Conta:</div>
-      <div class="balance" id="ui-card-balance">$ 25.000</div>
-      <div class="click-rate-bar">
-        <span>$ <span id="ui-click-val">250</span> por clique</span>
-        <button onclick="upgradeClick()" style="background:#10b981; color:#fff; border:none; padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">Melhorar ($ <span id="ui-click-cost">1.000</span>)</button>
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <h2>Conta na Nuvem</h2>
+      <p>Entre com seu e-mail e senha ou crie uma conta nova para salvar seu progresso.</p>
+      <div id="authForm">
+        <input type="email" id="authEmail" class="input" placeholder="Seu e-mail" />
+        <input type="password" id="authPass" class="input" placeholder="Sua senha (mín. 6 caracteres)" />
+        <div class="row-btns">
+          <button class="btn-modal btn-login" onclick="doLogin()">Entrar</button>
+          <button class="btn-modal btn-reg" onclick="doRegister()">Criar Conta</button>
+        </div>
       </div>
-    </div>
-
-    <div class="tap-zone" onclick="tapEarn()">
-      <div class="hand">👆</div>
-      <strong style="font-size:16px;">Clique nesta área para ganhar dinheiro</strong>
-      <span style="font-size:13px; color:var(--muted); margin-top:4px;">Levante capital rápido para suas primeiras compras</span>
-    </div>
-  </main>
-
-  <!-- ABA 4: INVESTIR (BANCO & APLICAÇÕES) -->
-  <main id="tab-invest" class="hidden">
-    <h1 class="page-title">Investimento</h1>
-    <div class="card" style="background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff;">
-      <div style="font-size:13px; opacity:0.85;">Carteira de Investimentos (Rende 2% ao dia)</div>
-      <div style="font-size:28px; font-weight:900; margin:6px 0;" id="ui-invested-val">$ 0</div>
-      <div style="font-size:13px; color:#a7f3d0;">Rendimento estimado/dia: +<span id="ui-invest-yield">$ 0</span></div>
-    </div>
-
-    <div class="card">
-      <label style="font-size:13px; font-weight:700; color:var(--muted);">Valor para aplicar ou resgatar:</label>
-      <input type="number" id="invest-input" placeholder="Ex: 5000" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); margin:8px 0 12px; font-size:16px;" />
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button class="btn btn-blue" onclick="depositMoney()">Aplicar</button>
-        <button class="btn btn-red" onclick="withdrawMoney()">Resgatar</button>
+      <div id="loggedBox" style="display:none;">
+        <p style="color:#10b981; font-weight:700;" id="loggedUserText"></p>
+        <button class="btn-modal btn-login" style="width:100%; margin-bottom:8px;" onclick="saveCloud(true)">Salvar na Nuvem Agora</button>
+        <button class="btn-modal btn-sell" style="width:100%;" onclick="doLogout()">Sair da Conta</button>
       </div>
+      <div class="msg" id="authMsg"></div>
+      <button class="btn-close" onclick="closeAuth()">Fechar</button>
     </div>
-  </main>
-
-  <!-- ABA 5: PERFIL (FORTUNA TOTAL & DETALHAMENTO IGUAL À 1ª FOTO) -->
-  <main id="tab-profile" class="hidden">
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-      <div style="font-size:44px; background:#e2e8f0; border-radius:50%; width:62px; height:62px; display:flex; align-items:center; justify-content:center;">🤵🏻‍♂️</div>
-      <div>
-        <div class="fortune-header" id="ui-fortune-total">$ 25.000</div>
-        <div style="color:var(--muted); font-size:14px; font-weight:600;">Fortuna • Dia <span id="ui-day-num">1</span></div>
-      </div>
-    </div>
-
-    <div class="fortune-bar" id="ui-fortune-bar">
-      <div style="background:#3b82f6; width:100%;"></div>
-    </div>
-
-    <div class="stat-grid">
-      <div class="stat-tile"><div class="stat-color" style="background:#3b82f6;"></div><div><small>Saldo</small><strong id="stat-cash">$ 25.000</strong></div></div>
-      <div class="stat-tile"><div class="stat-color" style="background:#ef4444;"></div><div><small>Investimentos</small><strong id="stat-invest">$ 0</strong></div></div>
-      <div class="stat-tile"><div class="stat-color" style="background:#f59e0b;"></div><div><small>Motos & Carros</small><strong id="stat-vehicles">$ 0</strong></div></div>
-      <div class="stat-tile"><div class="stat-color" style="background:#8b5cf6;"></div><div><small>Imobiliário</small><strong id="stat-realty">$ 0</strong></div></div>
-      <div class="stat-tile"><div class="stat-color" style="background:#10b981;"></div><div><small>Navios</small><strong id="stat-ships">$ 0</strong></div></div>
-      <div class="stat-tile"><div class="stat-color" style="background:#0d9488;"></div><div><small>Ilhas</small><strong id="stat-islands">$ 0</strong></div></div>
-    </div>
-
-    <div class="card">
-      <button class="btn btn-red" onclick="resetAll()">Apagar Progresso e Recomeçar</button>
-    </div>
-  </main>
-
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR (5 ABAS) -->
-  <nav>
-    <button class="active" onclick="openTab('market', this)"><span class="ico">🛒</span>Mercado</button>
-    <button onclick="openTab('business', this)"><span class="ico">🏢</span>Negócios</button>
-    <button onclick="openTab('earn', this)"><span class="ico">💵</span>Ganhos</button>
-    <button onclick="openTab('invest', this)"><span class="ico">📈</span>Investir</button>
-    <button onclick="openTab('profile', this)"><span class="ico">👤</span>Perfil</button>
-  </nav>
+  </div>
   <script>
     const CATALOG = [
-      // Motos
-      { cat: 'Moto', icon: '🏍️', color: '#475569', name: 'Hondo Top 110i', base: 8500, rent: 0 },
-      { cat: 'Moto', icon: '🏍️', color: '#1d4ed8', name: 'Yamara MT-030', base: 28000, rent: 0 },
-      { cat: 'Moto', icon: '🏍️', color: '#0f766e', name: 'Hondo Hornet 600', base: 48000, rent: 0 },
-      { cat: 'Moto', icon: '🏍️', color: '#b91c1c', name: 'Bavaria S1000 RR', base: 115000, rent: 0 },
-      // Carros (inspirados nas fotos e livres de direitos autorais)
-      { cat: 'Carro', icon: '🚐', color: '#64748b', name: 'Bodge Corovan', base: 14000, rent: 0 },
-      { cat: 'Carro', icon: '🚐', color: '#475569', name: 'Honta Odissy Old', base: 18500, rent: 0 },
-      { cat: 'Carro', icon: '🚗', color: '#334155', name: 'Toyoda Samry Old', base: 24000, rent: 0 },
-      { cat: 'Carro', icon: '🚗', color: '#2563eb', name: 'Hondo Civex Touring', base: 65000, rent: 0 },
-      { cat: 'Carro', icon: '🏎️', color: '#1d4ed8', name: 'Fort Shelbi GR500', base: 81000, rent: 0 },
-      { cat: 'Carro', icon: '🏎️', color: '#0284c7', name: 'Mazeratti Gibly', base: 82500, rent: 0 },
-      { cat: 'Carro', icon: '🏎️', color: '#1e40af', name: 'Bodge Charge Helkat', base: 83250, rent: 0 },
-      { cat: 'Carro', icon: '🚙', color: '#0f766e', name: 'Toyoda Hilox SW4', base: 290000, rent: 0 },
-      { cat: 'Carro', icon: '🏎️', color: '#b45309', name: 'Porshe 911 Comet', base: 850000, rent: 0 },
-      { cat: 'Carro', icon: '🏎️', color: '#991b1b', name: 'Lambor Aventor V12', base: 2400000, rent: 0 },
-      // Imóveis
-      { cat: 'Imóvel', icon: '🏢', color: '#7c3aed', name: 'Kitnet no Centro', base: 120000, rent: 950 },
-      { cat: 'Imóvel', icon: '🏠', color: '#6d28d9', name: 'Apartamento Beira-Mar', base: 450000, rent: 3200 },
-      { cat: 'Imóvel', icon: '🏢', color: '#5b21b6', name: 'Cobertura Duplex Luxo', base: 1400000, rent: 9800 },
-      { cat: 'Imóvel', icon: '🏰', color: '#4c1d95', name: 'Mansão Residencial', base: 4200000, rent: 28000 },
-      // Navios
-      { cat: 'Navio', icon: '🚤', color: '#0284c7', name: 'Lancha Phantom 32 Pés', base: 480000, rent: 2800 },
-      { cat: 'Navio', icon: '🛳️', color: '#0369a1', name: 'Iate Azimut 80 Pés', base: 6500000, rent: 38000 },
-      { cat: 'Navio', icon: '🚢', color: '#075985', name: 'Navio Cargueiro Titan', base: 25000000, rent: 165000 },
-      // Ilhas
-      { cat: 'Ilha', icon: '🏝️', color: '#059669', name: 'Ilha Privativa Costa Verde', base: 15000000, rent: 90000 },
-      { cat: 'Ilha', icon: '🌴', color: '#047857', name: 'Ilha Resort Paradisíaca', base: 60000000, rent: 400000 }
+      // MOTOS
+      { id: 'm1', cat: 'Moto', name: 'Honda Pop 110i', price: 11000, income: 35, img: 'https://unsplash.com' },
+      { id: 'm2', cat: 'Moto', name: 'Honda CB 650R', price: 52000, income: 180, img: 'https://unsplash.com' },
+      { id: 'm3', cat: 'Moto', name: 'BMW S1000RR', price: 135000, income: 520, img: 'https://unsplash.com' },
+      { id: 'm4', cat: 'Moto', name: 'Ducati Panigale V4', price: 195000, income: 800, img: 'https://unsplash.com' },
+
+      // CARROS
+      { id: 'c1', cat: 'Carro', name: 'Honda Civic Touring', price: 165000, income: 650, img: 'https://unsplash.com' },
+      { id: 'c2', cat: 'Carro', name: 'Toyota Hilux SW4', price: 380000, income: 1600, img: 'https://unsplash.com' },
+      { id: 'c3', cat: 'Carro', name: 'BMW M4 Competition', price: 850000, income: 3900, img: 'https://unsplash.com' },
+      { id: 'c4', cat: 'Carro', name: 'Porsche 911 Carrera', price: 1250000, income: 6100, img: 'https://unsplash.com' },
+      { id: 'c5', cat: 'Carro', name: 'Ferrari F8 Tributo', price: 3900000, income: 21000, img: 'https://unsplash.com' },
+      { id: 'c6', cat: 'Carro', name: 'Lamborghini Aventador', price: 6500000, income: 38000, img: 'https://unsplash.com' },
+
+      // APARTAMENTOS E MANSÕES
+      { id: 'i1', cat: 'Imovel', name: 'Apartamento Studio', price: 320000, income: 1400, img: 'https://unsplash.com' },
+      { id: 'i2', cat: 'Imovel', name: 'Apartamento Beira-Mar', price: 950000, income: 4500, img: 'https://unsplash.com' },
+      { id: 'i3', cat: 'Imovel', name: 'Cobertura Duplex Luxo', price: 2800000, income: 14500, img: 'https://unsplash.com' },
+      { id: 'i4', cat: 'Imovel', name: 'Mansão Moderna', price: 8500000, income: 48000, img: 'https://unsplash.com' },
+
+      // IATES E ILHAS
+      { id: 'l1', cat: 'Ilha', name: 'Lancha Esportiva 40 Pés', price: 1800000, income: 9200, img: 'https://unsplash.com' },
+      { id: 'l2', cat: 'Ilha', name: 'Super Iate de Luxo', price: 18000000, income: 110000, img: 'https://unsplash.com' },
+      { id: 'l3', cat: 'Ilha', name: 'Ilha Particular Tropical', price: 55000000, income: 360000, img: 'https://unsplash.com' },
+      { id: 'l4', cat: 'Ilha', name: 'Arquipélago Privativo VIP', price: 150000000, income: 1150000, img: 'https://unsplash.com' }
     ];
 
     let state = {
-      company: '',
-      cash: 25000,
-      invested: 0,
-      day: 1,
-      clickVal: 250,
-      clickCost: 1000,
-      market: [],
-      assets: [],
-      filter: 'Todos'
+      money: 5000,
+      owned: {},
+      tab: 'todos'
     };
 
-    let selectedMarketItem = null;
-    let engineBonus = 0;
-    let equipBonus = 0;
+    const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
-    const fmt = (v) => '$ ' + Math.round(v).toLocaleString('pt-BR');
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2400);
-    }
-
-    function save() {
-      localStorage.setItem('imperio_tycoon_v2', JSON.stringify(state));
-    }
-
-    function load() {
-      const s = localStorage.getItem('imperio_tycoon_v2');
-      if (s) {
-        state = JSON.parse(s);
-        document.getElementById('cover-screen').classList.add('hidden');
-        renderAll();
+    function calcIncome() {
+      let total = 0;
+      for (const item of CATALOG) {
+        const qtd = state.owned[item.id] || 0;
+        total += qtd * item.income;
       }
+      return total;
     }
 
-    function enterGame() {
-      const name = document.getElementById('setup-company-name').value.trim();
-      if (!name) return showToast('Digite o nome da sua empresa!');
-      state.company = name;
-      refreshMarket(false);
-      document.getElementById('cover-screen').classList.add('hidden');
-      save();
-      renderAll();
+    function updateUI() {
+      document.getElementById('uiMoney').textContent = fmt(state.money);
+      document.getElementById('uiIncome').textContent = '+' + fmt(calcIncome()) + '/s';
+      renderGrid();
     }
 
-    function makeOfferItem(cat) {
-      const pool = CATALOG.filter(i => i.cat === cat);
-      const t = pool[Math.floor(Math.random() * pool.length)];
-      const cond = Math.floor(Math.random() * 45) + 55; // 55% a 100%
-      const ask = Math.round(t.base * (0.85 + Math.random() * 0.25));
-      return {
-        id: Date.now() + Math.random(),
-        cat: t.cat, icon: t.icon, color: t.color, name: t.name,
-        cond, basePrice: ask, rent: t.rent, reformed: false, offer: null
-      };
+    function workClick() {
+      state.money += 250;
+      updateUI();
+      saveLocal();
     }
 
-    function refreshMarket(paid) {
-      if (paid) {
-        if (state.cash < 500) return showToast('Saldo insuficiente!');
-        state.cash -= 500;
-      }
-      state.market = [
-        makeOfferItem('Moto'), makeOfferItem('Moto'),
-        makeOfferItem('Carro'), makeOfferItem('Carro'), makeOfferItem('Carro'),
-        makeOfferItem('Imóvel'), makeOfferItem('Imóvel'),
-        makeOfferItem('Navio'), makeOfferItem('Ilha')
-      ];
-      save();
-      renderAll();
-      if (paid) showToast('Mercado atualizado!');
+    function setTab(tabName, btn) {
+      state.tab = tabName;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGrid();
     }
 
-    function filterShop(cat) {
-      state.filter = cat;
-      document.getElementById('shop-cat-title').textContent = cat === 'Todos' ? 'Salão de Ofertas' : 'Loja: ' + cat;
-      renderAll();
+    function buyItem(id) {
+      const item = CATALOG.find(x => x.id === id);
+      if (!item || state.money < item.price) return;
+      state.money -= item.price;
+      state.owned[id] = (state.owned[id] || 0) + 1;
+      updateUI();
+      saveLocal();
+      saveCloud(false);
     }
 
-    // Modal de Compra (Motor e Equipamento)
-    function openBuyModal(id) {
-      selectedMarketItem = state.market.find(i => i.id === id);
-      if (!selectedMarketItem) return;
-      engineBonus = 0;
-      equipBonus = 0;
-      document.querySelectorAll('#engine-options .opt-card').forEach((el, idx) => el.classList.toggle('selected', idx === 0));
-      document.querySelectorAll('#equip-options .opt-card').forEach((el, idx) => el.classList.toggle('selected', idx === 0));
-
-      document.getElementById('modal-item-name').textContent = selectedMarketItem.name;
-      document.getElementById('modal-item-base').textContent = 'Preço a partir de ' + fmt(selectedMarketItem.basePrice);
-      document.getElementById('modal-item-icon').textContent = selectedMarketItem.icon;
-      document.getElementById('modal-item-cond').textContent = 'Conservação: ' + selectedMarketItem.cond + '%';
-      updateModalPrice();
-      document.getElementById('buy-modal').classList.remove('hidden');
+    function sellItem(id) {
+      const item = CATALOG.find(x => x.id === id);
+      const qtd = state.owned[id] || 0;
+      if (!item || qtd <= 0) return;
+      state.owned[id] = qtd - 1;
+      state.money += Math.floor(item.price * 0.7);
+      updateUI();
+      saveLocal();
+      saveCloud(false);
     }
 
-    function closeBuyModal() {
-      document.getElementById('buy-modal').classList.add('hidden');
-    }
-
-    function selectEngine(bonus, el) {
-      engineBonus = bonus;
-      document.querySelectorAll('#engine-options .opt-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      updateModalPrice();
-    }
-
-    function selectEquip(bonus, el) {
-      equipBonus = bonus;
-      document.querySelectorAll('#equip-options .opt-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      updateModalPrice();
-    }
-
-    function getFinalModalPrice() {
-      if (!selectedMarketItem) return 0;
-      return Math.round(selectedMarketItem.basePrice * (1 + engineBonus + equipBonus));
-    }
-
-    function updateModalPrice() {
-      document.getElementById('modal-final-price').textContent = fmt(getFinalModalPrice());
-      document.getElementById('modal-user-cash').textContent = fmt(state.cash);
-    }
-
-    function confirmPurchase() {
-      if (!selectedMarketItem) return;
-      const total = getFinalModalPrice();
-      if (state.cash < total) return showToast('Saldo insuficiente!');
-
-      state.cash -= total;
-      const idx = state.market.findIndex(i => i.id === selectedMarketItem.id);
-      if (idx !== -1) state.market.splice(idx, 1);
-
-      state.assets.push({
-        ...selectedMarketItem,
-        paidPrice: total,
-        marketValue: Math.round(total * 1.12),
-        offer: null
+    function renderGrid() {
+      const grid = document.getElementById('catalogGrid');
+      const list = CATALOG.filter(item => {
+        if (state.tab === 'todos') return true;
+        if (state.tab === 'meus') return (state.owned[item.id] || 0) > 0;
+        return item.cat === state.tab;
       });
 
-      closeBuyModal();
-      showToast('Comprado: ' + selectedMarketItem.name + '!');
-      save();
-      renderAll();
-    }
-    function reformAsset(id) {
-      const item = state.assets.find(i => i.id === id);
-      if (!item || item.reformed) return;
-      const cost = Math.round(item.marketValue * 0.12);
-      if (state.cash < cost) return showToast('Saldo insuficiente para reforma!');
-      state.cash -= cost;
-      item.paidPrice += cost;
-      item.cond = 100;
-      item.marketValue = Math.round(item.marketValue * 1.25);
-      item.reformed = true;
-      showToast(item.name + ' reformado e valorizado!');
-      save();
-      renderAll();
-    }
-
-    function acceptSale(id) {
-      const idx = state.assets.findIndex(i => i.id === id);
-      if (idx === -1) return;
-      const item = state.assets[idx];
-      if (!item.offer) return;
-      const profit = item.offer - item.paidPrice;
-      state.cash += item.offer;
-      state.assets.splice(idx, 1);
-      showToast('Vendido! Lucro: ' + fmt(profit));
-      save();
-      renderAll();
-    }
-
-    function sellNow(id) {
-      const idx = state.assets.findIndex(i => i.id === id);
-      if (idx === -1) return;
-      const item = state.assets[idx];
-      const val = Math.round(item.marketValue * 0.88);
-      state.cash += val;
-      state.assets.splice(idx, 1);
-      showToast('Venda rápida por ' + fmt(val));
-      save();
-      renderAll();
-    }
-
-    function nextDay() {
-      state.day += 1;
-      let gain = 0;
-
-      if (state.invested > 0) {
-        const yieldVal = Math.round(state.invested * 0.02);
-        state.invested += yieldVal;
-        gain += yieldVal;
+      if (list.length === 0) {
+        grid.innerHTML = '<p style="color:#9ca3af; grid-column:1/-1; text-align:center; padding:30px 0;">Você ainda não comprou nenhum bem.</p>';
+        return;
       }
 
-      state.assets.forEach(item => {
-        if (item.rent > 0) {
-          state.cash += item.rent;
-          gain += item.rent;
-        }
-        if (Math.random() < 0.75) {
-          const mult = 0.98 + Math.random() * 0.28;
-          item.offer = Math.round(item.marketValue * mult);
-        }
-      });
-
-      state.market = state.market.slice(0, 4);
-      ['Moto', 'Carro', 'Carro', 'Imóvel', 'Navio'].forEach(c => state.market.push(makeOfferItem(c)));
-
-      showToast(gain > 0 ? `Dia ${state.day}: +${fmt(gain)} de rendimentos!` : `Dia ${state.day} iniciado!`);
-      save();
-      renderAll();
-    }
-
-    function tapEarn() {
-      state.cash += state.clickVal;
-      save();
-      renderAll();
-    }
-
-    function upgradeClick() {
-      if (state.cash < state.clickCost) return showToast('Saldo insuficiente!');
-      state.cash -= state.clickCost;
-      state.clickVal = Math.round(state.clickVal * 1.8);
-      state.clickCost = Math.round(state.clickCost * 2.4);
-      showToast('Ganho por clique aumentado!');
-      save();
-      renderAll();
-    }
-
-    function depositMoney() {
-      const val = Number(document.getElementById('invest-input').value);
-      if (!val || val <= 0 || val > state.cash) return showToast('Valor inválido!');
-      state.cash -= val;
-      state.invested += val;
-      document.getElementById('invest-input').value = '';
-      showToast('Aplicado ' + fmt(val));
-      save();
-      renderAll();
-    }
-
-    function withdrawMoney() {
-      const val = Number(document.getElementById('invest-input').value);
-      if (!val || val <= 0 || val > state.invested) return showToast('Saldo aplicado insuficiente!');
-      state.invested -= val;
-      state.cash += val;
-      document.getElementById('invest-input').value = '';
-      showToast('Resgatado ' + fmt(val));
-      save();
-      renderAll();
-    }
-
-    function openTab(tabId, btn) {
-      ['market', 'business', 'earn', 'invest', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.add('hidden');
-      });
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderAll();
-    }
-
-    function resetAll() {
-      if (confirm('Deseja apagar todo o progresso e começar do zero?')) {
-        localStorage.removeItem('imperio_tycoon_v2');
-        location.reload();
-      }
-    }
-
-    function renderAll() {
-      const sumCat = (cats) => state.assets.filter(a => cats.includes(a.cat)).reduce((s, a) => s + a.marketValue, 0);
-      const vVehicles = sumCat(['Moto', 'Carro']);
-      const vRealty = sumCat(['Imóvel']);
-      const vShips = sumCat(['Navio']);
-      const vIslands = sumCat(['Ilha']);
-      const totalRent = state.assets.reduce((s, a) => s + a.rent, 0);
-      const totalFortune = state.cash + state.invested + vVehicles + vRealty + vShips + vIslands;
-
-      // Aba Negócios
-      document.getElementById('ui-company-title').textContent = state.company || 'Minha Empresa';
-      document.getElementById('ui-passive-income').textContent = fmt(totalRent) + ' / dia';
-      document.getElementById('ui-assets-count').textContent = state.assets.length;
-
-      // Aba Ganhos
-      document.getElementById('ui-card-balance').textContent = fmt(state.cash);
-      document.getElementById('ui-click-val').textContent = state.clickVal.toLocaleString('pt-BR');
-      document.getElementById('ui-click-cost').textContent = state.clickCost.toLocaleString('pt-BR');
-
-      // Aba Investimentos
-      document.getElementById('ui-invested-val').textContent = fmt(state.invested);
-      document.getElementById('ui-invest-yield').textContent = fmt(Math.round(state.invested * 0.02));
-
-      // Aba Perfil (Fortuna)
-      document.getElementById('ui-fortune-total').textContent = fmt(totalFortune);
-      document.getElementById('ui-day-num').textContent = state.day;
-      document.getElementById('stat-cash').textContent = fmt(state.cash);
-      document.getElementById('stat-invest').textContent = fmt(state.invested);
-      document.getElementById('stat-vehicles').textContent = fmt(vVehicles);
-      document.getElementById('stat-realty').textContent = fmt(vRealty);
-      document.getElementById('stat-ships').textContent = fmt(vShips);
-      document.getElementById('stat-islands').textContent = fmt(vIslands);
-
-      if (totalFortune > 0) {
-        const p = (v) => Math.max(2, Math.round((v / totalFortune) * 100));
-        document.getElementById('ui-fortune-bar').innerHTML = `
-          <div style="background:#3b82f6; width:${p(state.cash)}%;"></div>
-          <div style="background:#ef4444; width:${p(state.invested)}%;"></div>
-          <div style="background:#f59e0b; width:${p(vVehicles)}%;"></div>
-          <div style="background:#8b5cf6; width:${p(vRealty)}%;"></div>
-          <div style="background:#10b981; width:${p(vShips + vIslands)}%;"></div>
-        `;
-      }
-
-      // Lista do Mercado (estilo Salão Automóvel colorido)
-      const list = state.filter === 'Todos' ? state.market : state.market.filter(i => i.cat === state.filter);
-      document.getElementById('market-list').innerHTML = list.map(item => `
-        <div class="showroom-card" style="background:${item.color};" onclick="openBuyModal(${item.id})">
-          <div>
-            <h3>${item.name}</h3>
-            <p>Preço a partir de ${fmt(item.basePrice)}</p>
-            <p style="font-size:11px; margin-top:4px; opacity:0.8;">${item.cat} • Estado ${item.cond}%</p>
-          </div>
-          <div style="font-size:50px;">${item.icon}</div>
-        </div>
-      `).join('');
-
-      // Lista de Meus Bens (Negócios)
-      const assetsEl = document.getElementById('assets-list');
-      if (state.assets.length === 0) {
-        assetsEl.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">Nenhum bem no estoque. Vá ao Mercado para comprar seu primeiro veículo ou imóvel!</div>';
-      } else {
-        assetsEl.innerHTML = state.assets.map(item => {
-          const refCost = Math.round(item.marketValue * 0.12);
-          const quickVal = Math.round(item.marketValue * 0.88);
-          return `
-            <div class="card">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <strong style="font-size:16px;">${item.icon} ${item.name}</strong>
-                <span style="font-size:12px; background:#f1f5f9; padding:3px 8px; border-radius:8px; font-weight:700;">${item.cond}%</span>
-              </div>
-              <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">
-                Pago: <strong>${fmt(item.paidPrice)}</strong> • Mercado: <strong style="color:var(--text);">${fmt(item.marketValue)}</strong>
-              </div>
-              ${item.offer ? `
-                <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px; border-radius:12px; margin-bottom:10px; font-size:13px;">
-                  💬 <strong>Oferta de Comprador:</strong> ${fmt(item.offer)}
-                  <button class="btn btn-green btn-sm" style="margin-top:6px; width:100%;" onclick="acceptSale(${item.id})">✅ Aceitar Venda</button>
-                </div>
-              ` : ''}
-              <div style="display:flex; gap:8px;">
-                ${!item.reformed ? `<button class="btn btn-blue btn-sm" style="flex:1;" onclick="reformAsset(${item.id})">🛠️ Reformar (${fmt(refCost)})</button>` : ''}
-                <button class="btn btn-red btn-sm" style="flex:1;" onclick="sellNow(${item.id})">⚡ Vender (${fmt(quickVal)})</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // ==========================================
-    // BLOCO DE ATUALIZAÇÕES FUTURAS (SEMPRE AQUI)
-    // ==========================================
-
-      // ==========================================
-    // ATUALIZAÇÃO 2: CONCESSIONÁRIA AUTOMÁTICA
-    // ==========================================
-
-    // Inicializa dados da concessionária se ainda não existirem
-    function initDealership() {
-      if (!state.dealer) {
-        state.dealer = {
-          opened: false,
-          slots: 4,
-          slotCost: 15000,
-          marketingLevel: 1,
-          marketingCost: 10000,
-          totalSold: 0,
-          totalProfit: 0
-        };
-      }
-    }
-
-    function openDealership() {
-      initDealership();
-      state.dealer.opened = true;
-      showToast('🎉 Concessionária inaugurada! Coloque veículos no pátio.');
-      save();
-      renderAll();
-    }
-
-    function upgradeSlots() {
-      initDealership();
-      if (state.cash < state.dealer.slotCost) return showToast('Saldo insuficiente!');
-      state.cash -= state.dealer.slotCost;
-      state.dealer.slots += 2;
-      state.dealer.slotCost = Math.round(state.dealer.slotCost * 2.2);
-      showToast(`Pátio expandido para ${state.dealer.slots} vagas!`);
-      save();
-      renderAll();
-    }
-
-    function upgradeMarketing() {
-      initDealership();
-      if (state.cash < state.dealer.marketingCost) return showToast('Saldo insuficiente!');
-      state.cash -= state.dealer.marketingCost;
-      state.dealer.marketingLevel += 1;
-      state.dealer.marketingCost = Math.round(state.dealer.marketingCost * 2.5);
-      showToast(`Marketing Nível ${state.dealer.marketingLevel}! Clientes mais rápidos.`);
-      save();
-      renderAll();
-    }
-
-    // Colocar ou tirar veículo do pátio da concessionária
-    function toggleShowroom(id) {
-      initDealership();
-      const item = state.assets.find(a => a.id === id);
-      if (!item) return;
-
-      if (!item.inShowroom) {
-        const onFloor = state.assets.filter(a => a.inShowroom).length;
-        if (onFloor >= state.dealer.slots) {
-          return showToast(`Pátio lotado (${onFloor}/${state.dealer.slots})! Expanda as vagas.`);
-        }
-        // Define preço de etiqueta com 22% de margem sobre o valor de mercado
-        item.tagPrice = Math.round(item.marketValue * 1.22);
-        item.inShowroom = true;
-        showToast(`${item.name} exposto na loja por ${fmt(item.tagPrice)}!`);
-      } else {
-        item.inShowroom = false;
-        showToast(`${item.name} recolhido para a garagem.`);
-      }
-      save();
-      renderAll();
-    }
-
-    // Motor em tempo real: clientes compram carros da loja automaticamente
-    setInterval(() => {
-      if (!state.company) return;
-      initDealership();
-      if (!state.dealer.opened) return;
-
-      const carsForSale = state.assets.filter(a => a.inShowroom);
-      if (carsForSale.length === 0) return;
-
-      // Chance de venda a cada 4 segundos aumenta com o nível de marketing e quantidade de carros
-      const chance = Math.min(0.85, 0.25 + (state.dealer.marketingLevel * 0.12) + (carsForSale.length * 0.05));
-      if (Math.random() < chance) {
-        const soldItem = carsForSale[Math.floor(Math.random() * carsForSale.length)];
-        const idx = state.assets.findIndex(a => a.id === soldItem.id);
-        if (idx !== -1) {
-          const salePrice = soldItem.tagPrice || Math.round(soldItem.marketValue * 1.20);
-          const profit = salePrice - soldItem.paidPrice;
-          state.cash += salePrice;
-          state.dealer.totalSold += 1;
-          state.dealer.totalProfit += profit;
-          state.assets.splice(idx, 1);
-
-          showToast(`🤝 Cliente comprou ${soldItem.name} por ${fmt(salePrice)}! (+${fmt(profit)})`);
-          save();
-          renderAll();
-        }
-      }
-    }, 4500);
-
-    // Injeta o painel da Concessionária na aba Negócios
-    const prevRenderAll = renderAll;
-    renderAll = function() {
-      initDealership();
-      prevRenderAll();
-
-      const tabBiz = document.getElementById('tab-business');
-      let dealerBox = document.getElementById('dealership-panel');
-      if (!dealerBox) {
-        dealerBox = document.createElement('div');
-        dealerBox.id = 'dealership-panel';
-        // Insere logo abaixo do card azul de Renda Passiva
-        tabBiz.insertBefore(dealerBox, tabBiz.children[2]);
-      }
-
-      const onFloor = state.assets.filter(a => a.inShowroom).length;
-
-      if (!state.dealer.opened) {
-        dealerBox.innerHTML = `
-          <div class="card" style="border:2px solid #2563eb; background:#eff6ff;">
-            <h3 style="font-size:17px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">🏢 Abrir Concessionária de Veículos</h3>
-            <p style="font-size:13px; color:#334155; margin-bottom:12px;">Exponha suas motos e carros no pátio para clientes comprarem automaticamente o tempo todo!</p>
-            <button class="btn btn-blue" onclick="openDealership()">Inaugurar Loja (Grátis)</button>
-          </div>
-        `;
-      } else {
-        dealerBox.innerHTML = `
-          <div class="card" style="border:1px solid #cbd5e1;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      grid.innerHTML = list.map(item => {
+        const qtd = state.owned[item.id] || 0;
+        const canBuy = state.money >= item.price;
+        return `
+          <div class="card">
+            <img class="card-img" src="${item.img}" alt="${item.name}" loading="lazy" />
+            <div class="card-body">
               <div>
-                <h3 style="font-size:16px; font-weight:800;">🏪 Pátio: ${state.company} Motors</h3>
-                <span style="font-size:12px; color:var(--green); font-weight:700;">● Loja Aberta (Clientes comprando ao vivo)</span>
+                <div class="card-cat">${item.cat} • Você tem: ${qtd}</div>
+                <div class="card-title">${item.name}</div>
+                <div class="card-info">Lucro: +${fmt(item.income)}/s</div>
               </div>
-              <span style="background:#eff6ff; color:#2563eb; padding:4px 10px; border-radius:10px; font-size:12px; font-weight:800;">Vagas: ${onFloor}/${state.dealer.slots}</span>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:12px; font-size:12px;">
-              <div>Veículos Vendidos: <strong style="display:block; font-size:15px;">${state.dealer.totalSold}</strong></div>
-              <div>Lucro na Loja: <strong style="display:block; font-size:15px; color:var(--green);">${fmt(state.dealer.totalProfit)}</strong></div>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button class="btn btn-blue btn-sm" style="width:100%;" onclick="upgradeSlots()">➕ +2 Vagas (${fmt(state.dealer.slotCost)})</button>
-              <button class="btn btn-green btn-sm" style="width:100%;" onclick="upgradeMarketing()">📢 Marketing Nv.${state.dealer.marketingLevel} (${fmt(state.dealer.marketingCost)})</button>
+              <div>
+                <div class="card-price">${fmt(item.price)}</div>
+                <button class="btn-buy" ${canBuy ? '' : 'disabled'} onclick="buyItem('${item.id}')">Comprar</button>
+                ${qtd > 0 ? `<button class="btn-sell" onclick="sellItem('${item.id}')">Vender (+${fmt(Math.floor(item.price * 0.7))})</button>` : ''}
+              </div>
             </div>
           </div>
         `;
-      }
-
-      // Atualiza os botões dos veículos na lista para permitir colocar no pátio da loja
-      if (state.assets.length > 0 && state.dealer.opened) {
-        const cards = document.querySelectorAll('#assets-list .card');
-        state.assets.forEach((item, index) => {
-          if (!cards[index]) return;
-          if (item.cat === 'Carro' || item.cat === 'Moto') {
-            const btnRow = cards[index].querySelector('div[style*="display:flex; gap:8px;"]');
-            if (btnRow && !btnRow.querySelector('.btn-showroom')) {
-              const showroomBtn = document.createElement('button');
-              showroomBtn.className = 'btn btn-sm btn-showroom';
-              showroomBtn.style.flex = '1';
-              showroomBtn.style.background = item.inShowroom ? '#f59e0b' : '#10b981';
-              showroomBtn.style.color = item.inShowroom ? '#000' : '#fff';
-              showroomBtn.textContent = item.inShowroom ? '🏪 No Pátio (Tirar)' : '🏪 Expor na Loja';
-              showroomBtn.onclick = () => toggleShowroom(item.id);
-              btnRow.prepend(showroomBtn);
-            }
-          }
-        });
-      }
-    };
-    // === ATUALIZAÇÃO 4: LEILÃO RELÂMPAGO & PATENTES ===
-    function rollAuction() {
-      const t = CATALOG[Math.floor(Math.random() * CATALOG.length)];
-      const cond = Math.floor(Math.random() * 25) + 30; // 30% a 55% estado
-      const bid = Math.round(t.base * 0.52); // 48% de desconto
-      state.auction = { id: Date.now(), cat: t.cat, icon: t.icon, color: t.color, name: t.name, cond, bid, base: t.base, rent: t.rent };
+      }).join('');
     }
-    function buyAuction() {
-      if (!state.auction) return;
-      if (state.cash < state.auction.bid) return showToast('Saldo insuficiente para arrematar!');
-      const a = state.auction;
-      state.cash -= a.bid;
-      state.assets.push({ ...a, basePrice: a.bid, paidPrice: a.bid, marketValue: a.base, reformed: false, offer: null });
-      showToast('🔨 Arrematado no leilão: ' + a.name + '!');
-      rollAuction();
-      save(); renderAll();
-    }
-    const r4 = renderAll;
-    renderAll = function() {
-      if (!state.auction) rollAuction();
-      r4();
-      // 1. Injeta card do Leilão no topo da aba Mercado
-      const mTab = document.getElementById('tab-market');
-      let aBox = document.getElementById('auction-box');
-      if (!aBox) { aBox = document.createElement('div'); aBox.id = 'auction-box'; mTab.insertBefore(aBox, mTab.children[1]); }
-      const a = state.auction;
-      aBox.innerHTML = `
-        <div class="card" style="border:2px solid #f59e0b; background:#fffbeb;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="background:#f59e0b; color:#000; font-size:11px; font-weight:800; padding:3px 8px; border-radius:8px;">🔨 LEILÃO RELÂMPAGO (-48%)</span>
-            <span style="font-size:12px; color:#92400e; font-weight:700;">Estado: ${a.cond}%</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div>
-              <strong style="font-size:16px; color:#111827;">${a.name}</strong>
-              <div style="font-size:12px; color:#6b7280;">Tabela: <s>${fmt(a.base)}</s> • Lance: <strong style="color:#059669; font-size:14px;">${fmt(a.bid)}</strong></div>
-            </div>
-            <button class="btn btn-sm" style="background:#f59e0b; color:#000;" onclick="buyAuction()">Arrematar</button>
-          </div>
-        </div>`;
-
-      // 2. Atualiza patente no Perfil
-      const fVal = Number(document.getElementById('ui-fortune-total').textContent.replace(/\D/g, '')) || 0;
-      const rank = fVal >= 1e9 ? '👑 Bilionário' : fVal >= 5e7 ? '💎 Magnata' : fVal >= 1e6 ? '🏆 Milionário' : fVal >= 1e5 ? '💼 Empresário' : '🔑 Negociador Iniciante';
-      const dayEl = document.getElementById('ui-day-num');
-      if (dayEl && dayEl.parentElement) dayEl.parentElement.innerHTML = `${rank} • Dia <span id="ui-day-num">${state.day}</span>`;
+    // Fotos reais exatas para cada item do catálogo
+    const REAL_PHOTOS = {
+      m1: 'https://unsplash.com',
+      m2: 'https://unsplash.com',
+      m3: 'https://unsplash.com',
+      m4: 'https://unsplash.com',
+      c1: 'https://unsplash.com',
+      c2: 'https://unsplash.com',
+      c3: 'https://unsplash.com',
+      c4: 'https://unsplash.com',
+      c5: 'https://unsplash.com',
+      c6: 'https://unsplash.com',
+      i1: 'https://unsplash.com',
+      i2: 'https://unsplash.com',
+      i3: 'https://unsplash.com',
+      i4: 'https://unsplash.com',
+      l1: 'https://unsplash.com',
+      l2: 'https://unsplash.com',
+      l3: 'https://unsplash.com',
+      l4: 'https://unsplash.com'
     };
 
-    // === ATUALIZAÇÃO 5: NOTÍCIAS DE MERCADO & CONTRAPROPOSTA ===
-    const NEWS_EVENTS = [
-      { text: '⛽ Alta da gasolina: Carros com 30% de desconto!', cat: 'Carro', mult: 0.70, type: 'down' },
-      { text: '🏎️ Feirão de luxo: Carros valorizados em +35%!', cat: 'Carro', mult: 1.35, type: 'up' },
-      { text: '🏗️ Queda nos juros: Imóveis 25% mais baratos!', cat: 'Imóvel', mult: 0.75, type: 'down' },
-      { text: '🏖️ Verão recorde: Imóveis e Ilhas +40% mais caros!', cat: 'Imóvel', mult: 1.40, type: 'up' },
-      { text: '⚓ Porto aquecido: Navios e Iates valorizados +35%!', cat: 'Navio', mult: 1.35, type: 'up' },
-      { text: '🏍️ Demanda por entregas: Motos valorizadas +30%!', cat: 'Moto', mult: 1.30, type: 'up' }
-    ];
-
-    function rollNews() {
-      state.news = NEWS_EVENTS[Math.floor(Math.random() * NEWS_EVENTS.length)];
-    }
-
-    // Contra-proposta: tenta arrancar +18% do comprador
-    function counterOffer(id) {
-      const item = state.assets.find(i => i.id === id);
-      if (!item || !item.offer) return;
-      if (Math.random() < 0.58) {
-        item.offer = Math.round(item.offer * 1.18);
-        showToast('🤝 Cliente topou pagar mais: ' + fmt(item.offer) + '!');
-      } else {
-        item.offer = null;
-        showToast('😤 O cliente achou caro e desistiu da compra!');
-      }
-      save(); renderAll();
-    }
-
-    // Atualiza notícia ao passar o dia
-    const prevNextDay = nextDay;
-    nextDay = function() {
-      rollNews();
-      prevNextDay();
-    };
-
-    // Injeta o banner de notícia e o botão de contra-proposta na tela
-    const r5 = renderAll;
-    renderAll = function() {
-      if (!state.news) rollNews();
-      r5();
-
-      // 1. Banner de Notícia Econômica no Mercado
-      const mTab = document.getElementById('tab-market');
-      let nBox = document.getElementById('news-banner');
-      if (!nBox) { nBox = document.createElement('div'); nBox.id = 'news-banner'; mTab.insertBefore(nBox, mTab.children[1]); }
-      const isUp = state.news.type === 'up';
-      nBox.innerHTML = `
-        <div style="background:${isUp ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${isUp ? '#10b981' : '#ef4444'}; color:${isUp ? '#065f46' : '#991b1b'}; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:700; margin-bottom:12px;">
-          📰 MERCADO AO VIVO: ${state.news.text}
-        </div>`;
-
-      // 2. Aplica o efeito da notícia nos preços do Mercado e adiciona botão Contra-proposta
-      state.market.forEach(m => {
-        if (!m.newsApplied && m.cat === state.news.cat) {
-          m.basePrice = Math.round(m.basePrice * state.news.mult);
-          m.newsApplied = true;
-        }
-      });
-
-      document.querySelectorAll('#assets-list .card').forEach((card, idx) => {
-        const item = state.assets[idx];
-        if (!item || !item.offer) return;
-        const offerDiv = card.querySelector('div[style*="background:#eff6ff"]');
-        if (offerDiv && !offerDiv.querySelector('.btn-counter')) {
-          const btn = document.createElement('button');
-          btn.className = 'btn btn-sm btn-counter';
-          btn.style.cssText = 'margin-top:6px; width:100%; background:#2563eb; color:#fff;';
-          btn.textContent = '🗣️ Pedir +18% (Contra-proposta)';
-          btn.onclick = () => counterOffer(item.id);
-          offerDiv.appendChild(btn);
-        }
-      });
-    };
-
-    // === ATUALIZAÇÃO 6: LOGIN (USUÁRIO/SENHA), NUVEM & CARROS COLECIONÁVEIS ===
-    // (Opcional: cole aqui seu firebaseConfig quando criar no Firebase Console)
-    const CLOUD_DB_URL = "https://firebaseio.com";
-
-
-    // 1. Transforma a Capa Inicial em Tela de Login / Cadastro
-    const coverBox = document.querySelector('#cover-screen > div:last-child');
-    if (coverBox) {
-      coverBox.innerHTML = `
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button id="btn-mode-reg" class="btn btn-blue btn-sm" style="flex:1;" onclick="setAuthMode('reg')">Criar Conta</button>
-          <button id="btn-mode-log" class="btn btn-sm" style="flex:1; background:#334155; color:#fff;" onclick="setAuthMode('log')">Já tenho Conta</button>
-        </div>
-        <input type="text" id="auth-user" placeholder="Seu Usuário (ex: renato24)" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:8px;" />
-        <input type="password" id="auth-pass" placeholder="Sua Senha" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:8px;" />
-        <input type="text" id="setup-company-name" placeholder="Nome da sua Loja / Empresa" style="width:100%; padding:11px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin-bottom:10px;" />
-        <button class="btn btn-green" id="btn-auth-submit" onclick="handleAuth()">Criar Conta e Jogar 🚀</button>
-      `;
-    }
-
-    let authMode = 'reg';
-    function setAuthMode(m) {
-      authMode = m;
-      document.getElementById('setup-company-name').style.display = m === 'reg' ? 'block' : 'none';
-      document.getElementById('btn-mode-reg').style.background = m === 'reg' ? '#2563eb' : '#334155';
-      document.getElementById('btn-mode-log').style.background = m === 'log' ? '#2563eb' : '#334155';
-      document.getElementById('btn-auth-submit').textContent = m === 'reg' ? 'Criar Conta e Jogar 🚀' : 'Entrar na Conta 🔑';
-    }
-
-    async function handleAuth() {
-      const u = document.getElementById('auth-user').value.trim().toLowerCase();
-      const p = document.getElementById('auth-pass').value.trim();
-      const comp = document.getElementById('setup-company-name').value.trim();
-      if (!u || !p) return showToast('Preencha usuário e senha!');
-
-      const key = 'imperio_acc_' + u;
-      let cloudData = null;
-      if (CLOUD_DB_URL) {
-        try { const res = await fetch(`${CLOUD_DB_URL}/users/${u}.json`); cloudData = await res.json(); } catch(e) {}
-      }
-
-      if (authMode === 'reg') {
-        if (!comp) return showToast('Digite o nome da sua empresa!');
-        if (localStorage.getItem(key) || cloudData) return showToast('Esse usuário já existe! Clique em "Já tenho Conta".');
-        state.user = u; state.pass = p; state.company = comp;
-        refreshMarket(false);
-        localStorage.setItem('imperio_active_user', u);
-        save();
-        document.getElementById('cover-screen').classList.add('hidden');
-        showToast('Conta criada! Bem-vindo, ' + u);
-      } else {
-        const localAcc = JSON.parse(localStorage.getItem(key) || 'null');
-        const acc = cloudData || localAcc;
-        if (!acc) return showToast('Usuário não encontrado!');
-        if (acc.pass !== p) return showToast('Senha incorreta!');
-        state = acc;
-        localStorage.setItem('imperio_active_user', u);
-        document.getElementById('cover-screen').classList.add('hidden');
-        renderAll();
-        showToast('Bem-vindo de volta, ' + u + '!');
-      }
-    }
-
-    function logoutAccount() {
-      localStorage.removeItem('imperio_active_user');
-      location.reload();
-    }
-
-    // Salva por conta + nuvem se configurada
-    save = function() {
-      if (!state.user) return;
-      const key = 'imperio_acc_' + state.user;
-      localStorage.setItem(key, JSON.stringify(state));
-      if (CLOUD_DB_URL) {
-        fetch(`${CLOUD_DB_URL}/users/${state.user}.json`, { method: 'PUT', body: JSON.stringify(state) }).catch(()=>{});
-      }
-    };
-
-    load = function() {
-      const activeUser = localStorage.getItem('imperio_active_user');
-      if (activeUser) {
-        const saved = localStorage.getItem('imperio_acc_' + activeUser);
-        if (saved) {
-          state = JSON.parse(saved);
-          document.getElementById('cover-screen').classList.add('hidden');
-          renderAll();
-        }
-      }
-    };
-
-    // 2. Carros Estilo Stradale: Ano, Raridade e Coleção Privada
-    const prevMakeOffer = makeOfferItem;
-    makeOfferItem = function(cat) {
-      const it = prevMakeOffer(cat);
-      const rarities = it.basePrice >= 500000 ? ['👑 Lendário', '#f59e0b'] : it.basePrice >= 80000 ? ['💎 Esportivo', '#3b82f6'] : ['🔹 Clássico', '#94a3b8'];
-      it.year = Math.floor(Math.random() * 12) + 2015;
-      it.rarity = rarities[0];
-      it.rarityColor = rarities[1];
-      return it;
-    };
-
-    function toggleCollection(id) {
-      const item = state.assets.find(a => a.id === id);
-      if (!item) return;
-      item.inCollection = !item.inCollection;
-      item.inShowroom = false;
-      showToast(item.inCollection ? '⭐ Guardado na Coleção Privada!' : 'Removido da Coleção.');
-      save(); renderAll();
-    }
-
-    const r6 = renderAll;
-    renderAll = function() {
-      r6();
-      // Mostra Ano e Raridade nos cards do Mercado
-      const list = state.filter === 'Todos' ? state.market : state.market.filter(i => i.cat === state.filter);
-      document.querySelectorAll('#market-list .showroom-card').forEach((card, i) => {
-        const item = list[i];
-        if (item && item.rarity && !card.querySelector('.rar-tag')) {
-          const tag = document.createElement('span');
-          tag.className = 'rar-tag';
-          tag.style.cssText = 'display:inline-block; background:rgba(0,0,0,0.35); padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-top:4px;';
-          tag.textContent = `${item.rarity} • Ano ${item.year || 2024}`;
-          card.querySelector('div').appendChild(tag);
-        }
-      });
-
-      // Botão de Coleção Privada nos Bens + Botão Sair da Conta no Perfil
-      document.querySelectorAll('#assets-list .card').forEach((card, i) => {
-        const item = state.assets[i];
-        if (!item) return;
-        const row = card.querySelector('div[style*="display:flex; gap:8px;"]');
-        if (row && !row.querySelector('.btn-col')) {
-          const b = document.createElement('button');
-          b.className = 'btn btn-sm btn-col';
-          b.style.cssText = `background:${item.inCollection ? '#8b5cf6' : '#e2e8f0'}; color:${item.inCollection ? '#fff' : '#111827'};`;
-          b.textContent = item.inCollection ? '⭐ Coleção' : '☆';
-          b.onclick = () => toggleCollection(item.id);
-          row.appendChild(b);
-        }
-      });
-
-      const profTab = document.getElementById('tab-profile');
-      if (profTab && !document.getElementById('btn-logout')) {
-        const out = document.createElement('button');
-        out.id = 'btn-logout';
-        out.className = 'btn btn-blue';
-        out.style.marginTop = '10px';
-        out.textContent = `🚪 Sair da Conta (${state.user || 'Jogador'})`;
-        out.onclick = logoutAccount;
-        profTab.lastElementChild.appendChild(out);
-      }
-    };
-
-// === ATUALIZAÇÃO 7: FOTOS REAIS DO MUNDO REAL (BUSCA AUTOMÁTICA) ===
-(function initRealPhotos() {
-  const CACHE_KEY = 'imperio_real_photos_v1';
-  let photoCache = {};
-  try { photoCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) {}
-
-  const FALLBACK_REAL = {
-    'Carro': 'https://wikimedia.org',
-    'Moto': 'https://wikimedia.org',
-    'Imóvel': 'https://wikimedia.org',
-    'Navio': 'https://wikimedia.org',
-    'Ilha': 'https://wikimedia.org'
-  };
-
-  function getCategory(text) {
-    if (/moto|ducati|yamaha|honda|kawasaki|bmw s1000|harley/i.test(text)) return 'Moto';
-    if (/pr[eé]dio|mans[aã]o|torre|cobertura|hotel|arranha|resort|edif[ií]cio/i.test(text)) return 'Imóvel';
-    if (/navio|iate|cruzeiro|lancha|barco|superiate/i.test(text)) return 'Navio';
-    if (/ilha|arquip[eé]lago|at[oó]l/i.test(text)) return 'Ilha';
-    return 'Carro';
-  }
-
-  async function fetchRealPhoto(query, cat) {
-    const cleanQuery = query.replace(/\(.*?\)/g, '').replace(/[^\w\sÀ-ÿ-]/g, '').trim();
-    if (photoCache[cleanQuery]) return photoCache[cleanQuery];
-
-    try {
-      const url = `https://wikipedia.org{encodeURIComponent(cleanQuery)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const pages = data?.query?.pages;
-      if (pages) {
-        const firstPage = Object.values(pages)[0];
-        if (firstPage?.thumbnail?.source) {
-          photoCache[cleanQuery] = firstPage.thumbnail.source;
-          localStorage.setItem(CACHE_KEY, JSON.stringify(photoCache));
-          return firstPage.thumbnail.source;
-        }
-      }
-    } catch (e) {}
-    return FALLBACK_REAL[cat] || FALLBACK_REAL['Carro'];
-  }
-
-  function upgradeCardsToReal() {
-    document.querySelectorAll('.card').forEach(async (card) => {
-      if (card.dataset.realDone === '1') return;
-      const titleEl = card.querySelector('strong, b, h3, h4, .title');
-      const titleText = titleEl ? titleEl.textContent.trim() : '';
-      if (!titleText) return;
-
-      // Procura a caixinha do emoji/ícone no card
-      const iconBox = Array.from(card.querySelectorAll('div, span')).find(el => {
-        const txt = el.textContent.trim();
-        return txt.length <= 4 && /[\u{1F300}-\u{1FAFF}]/u.test(txt);
-      });
-
-      if (!iconBox) return;
-      card.dataset.realDone = '1';
-
-      const cat = getCategory(titleText);
-      const imgUrl = await fetchRealPhoto(titleText, cat);
-
-      const img = document.createElement('img');
-      img.src = imgUrl;
-      img.alt = titleText;
-      img.loading = 'lazy';
-      img.onerror = () => { img.src = FALLBACK_REAL[cat] || FALLBACK_REAL['Carro']; };
-      img.style.cssText = 'width:84px; height:64px; object-fit:cover; border-radius:8px; display:block; box-shadow:0 2px 6px rgba(0,0,0,0.35); flex-shrink:0;';
-
-      iconBox.innerHTML = '';
-      iconBox.style.background = 'transparent';
-      iconBox.style.padding = '0';
-      iconBox.appendChild(img);
+    CATALOG.forEach(item => {
+      if (REAL_PHOTOS[item.id]) item.img = REAL_PHOTOS[item.id];
     });
-  }
 
-  setInterval(upgradeCardsToReal, 600);
-})();
-setInterval(async () => {
-  const els = document.querySelectorAll('div, span, p, i, b, strong, td, li');
-  for (const el of els) {
-    if (el.children.length > 0 || el.dataset.ok === '1') continue;
-    const t = el.textContent.trim();
-    if (!t || t.length > 4 || !/[\u{1F300}-\u{1FAFF}]/u.test(t)) continue;
+    // Banco de Dados na Nuvem (Firebase Realtime Database)
+    const CLOUD_DB_URL = 'https://imperio-negocios-br-8842-default-rtdb.firebaseio.com';
+    let currentUser = null;
 
-    let box = el.parentElement;
-    for (let i = 0; i < 4 && box; i++) {
-      if (box.innerText && box.innerText.trim().length > t.length + 2) break;
-      box = box.parentElement;
+    function emailToKey(email) {
+      return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
     }
-    if (!box) continue;
 
-    el.dataset.ok = '1';
-    const nome = (box.innerText.split('\n').map(l => l.trim()).find(l => l.length > 2 && !/[\u{1F300}-\u{1FAFF}]/u.test(l)) || '');
-    if (!nome) continue;
+    function saveLocal() {
+      localStorage.setItem('imperio_real_save', JSON.stringify({
+        money: state.money,
+        owned: state.owned
+      }));
+    }
 
-    const cat = typeof getCategory === 'function' ? getCategory(nome) : 'Carro';
-    const url = typeof fetchRealPhoto === 'function' ? await fetchRealPhoto(nome, cat) : '';
-    if (!url) continue;
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem('imperio_real_save');
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (typeof data.money === 'number') state.money = data.money;
+          if (data.owned && typeof data.owned === 'object') state.owned = data.owned;
+        }
+        const savedUser = localStorage.getItem('imperio_real_user');
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
+          updateAuthUI();
+        }
+      } catch (e) {}
+    }
 
-    const img = document.createElement('img');
-    img.src = url;
-    img.style.cssText = 'width:84px; height:64px; object-fit:cover; border-radius:8px; display:inline-block; vertical-align:middle;';
-    el.innerHTML = '';
-    el.appendChild(img);
-  }
-}, 600);
+    function openAuth() {
+      document.getElementById('authMsg').textContent = '';
+      updateAuthUI();
+      document.getElementById('authModal').classList.add('open');
+    }
 
-    load();
+    function closeAuth() {
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function setMsg(text, ok) {
+      const el = document.getElementById('authMsg');
+      el.style.color = ok ? '#10b981' : '#ef4444';
+      el.textContent = text;
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('btnAccount');
+      const form = document.getElementById('authForm');
+      const loggedBox = document.getElementById('loggedBox');
+      if (currentUser && currentUser.email) {
+        btn.textContent = currentUser.email.split('@')[0];
+        form.style.display = 'none';
+        loggedBox.style.display = 'block';
+        document.getElementById('loggedUserText').textContent = 'Conectado: ' + currentUser.email;
+      } else {
+        btn.textContent = 'Entrar / Salvar';
+        form.style.display = 'block';
+        loggedBox.style.display = 'none';
+      }
+    }
+
+    async function doRegister() {
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!email.includes('@') || pass.length < 6) {
+        setMsg('Digite um e-mail válido e senha com 6+ caracteres.', false);
+        return;
+      }
+      setMsg('Criando conta...', true);
+      const key = emailToKey(email);
+      try {
+        const check = await fetch(`${CLOUD_DB_URL}/users/${key}.json`);
+        const existing = await check.json();
+        if (existing) {
+          setMsg('Esse e-mail já existe. Clique em Entrar.', false);
+          return;
+        }
+        const payload = {
+          email,
+          pass,
+          money: state.money,
+          owned: state.owned,
+          updatedAt: Date.now()
+        };
+        await fetch(`${CLOUD_DB_URL}/users/${key}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        currentUser = { email, key };
+        localStorage.setItem('imperio_real_user', JSON.stringify(currentUser));
+        updateAuthUI();
+        setMsg('Conta criada e salva na nuvem!', true);
+      } catch (err) {
+        setMsg('Erro de conexão ao criar conta.', false);
+      }
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!email || !pass) {
+        setMsg('Preencha e-mail e senha para entrar.', false);
+        return;
+      }
+      setMsg('Entrando...', true);
+      const key = emailToKey(email);
+      try {
+        const res = await fetch(`${CLOUD_DB_URL}/users/${key}.json`);
+        const data = await res.json();
+        if (!data) {
+          setMsg('Conta não encontrada. Clique em Criar Conta.', false);
+          return;
+        }
+        if (data.pass !== pass) {
+          setMsg('Senha incorreta.', false);
+          return;
+        }
+        if (typeof data.money === 'number') state.money = data.money;
+        if (data.owned) state.owned = data.owned;
+        currentUser = { email, key };
+        localStorage.setItem('imperio_real_user', JSON.stringify(currentUser));
+        saveLocal();
+        updateUI();
+        updateAuthUI();
+        setMsg('Login feito e progresso carregado!', true);
+      } catch (err) {
+        setMsg('Erro de conexão ao entrar.', false);
+      }
+    }
+
+    async function saveCloud(manual) {
+      if (!currentUser || !currentUser.key) return;
+      try {
+        await fetch(`${CLOUD_DB_URL}/users/${currentUser.key}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            money: state.money,
+            owned: state.owned,
+            updatedAt: Date.now()
+          })
+        });
+        if (manual) setMsg('Progresso salvo na nuvem!', true);
+      } catch (e) {
+        if (manual) setMsg('Falha ao salvar na nuvem.', false);
+      }
+    }
+
+    function doLogout() {
+      currentUser = null;
+      localStorage.removeItem('imperio_real_user');
+      updateAuthUI();
+      setMsg('Você saiu da conta.', true);
+    }
+
+    // Ganho passivo a cada 1 segundo
+    setInterval(() => {
+      const inc = calcIncome();
+      if (inc > 0) {
+        state.money += inc;
+        document.getElementById('uiMoney').textContent = fmt(state.money);
+        saveLocal();
+      }
+    }, 1000);
+
+    // Salvamento automático na nuvem a cada 15 segundos se estiver logado
+    setInterval(() => {
+      if (currentUser) saveCloud(false);
+    }, 15000);
+
+    loadLocal();
+    updateUI();
   </script>
 </body>
 </html>
-
